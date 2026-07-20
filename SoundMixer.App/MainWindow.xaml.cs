@@ -1,0 +1,570 @@
+using Hardcodet.Wpf.TaskbarNotification;
+using Microsoft.Win32;
+using SoundMixer.App.Helpers;
+using SoundMixer.App.ViewModels;
+using SoundMixer.App.Views;
+using SoundMixer.Core.Audio;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace SoundMixer.App;
+
+public partial class MainWindow : Window
+{
+    private readonly MainViewModel _viewModel;
+    private readonly GlobalHotKeyManager _hotKeyManager;
+    private TaskbarIcon? _trayIcon;
+    private OverlayWindow? _overlayWindow;
+    private bool _isExiting = false;
+    private AudioEngine _engine => _viewModel.Engine;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        _viewModel = new MainViewModel();
+        _hotKeyManager = new GlobalHotKeyManager();
+        DataContext = _viewModel;
+
+        _viewModel.TrimClipRequested += OnTrimClipRequested;
+
+        Loaded += OnWindowLoaded;
+        StateChanged += OnStateChanged;
+        Closing += OnWindowClosing;
+    }
+
+    private void OpenClipSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement el) return;
+        if (el.Tag is not SoundClipViewModel clipVm) return;
+
+        var settingsWin = new ClipSettingsWindow(clipVm) { Owner = this };
+        if (settingsWin.ShowDialog() == true)
+        {
+            if (settingsWin.WasDeleted)
+            {
+                _viewModel.RemoveSoundClipCommand.Execute(clipVm.Id);
+                return;
+            }
+
+            if (settingsWin.WasSaved)
+            {
+                // Перерегистрируем хоткей
+                _hotKeyManager.Unregister(clipVm.Id);
+                if (!string.IsNullOrEmpty(clipVm.HotKeyRaw))
+                {
+                    var clipId = clipVm.Id;
+                    _hotKeyManager.Register(clipId, clipVm.HotKeyRaw, () =>
+                    {
+                        Dispatcher.BeginInvoke(() => _viewModel.Engine.Soundboard.ToggleClip(clipId));
+                    });
+                }
+
+                _viewModel.ForceSave();
+            }
+
+            if (settingsWin.WantsTrim)
+            {
+                OnTrimClipRequested(null, clipVm);
+            }
+
+            if (settingsWin.WantsExport)
+            {
+                _viewModel.ExportClipCommand.Execute(clipVm.Id);
+            }
+        }
+    }
+
+    // ==================== ОВЕРЛЕЙ ====================
+
+    private void ToggleOverlay_Click(object sender, RoutedEventArgs e) => ToggleOverlay();
+
+    private void ShowHelp_Click(object sender, RoutedEventArgs e)
+    {
+        var help = new HelpWindow { Owner = this };
+        help.ShowDialog();
+    }
+
+    private void ToggleOverlay()
+    {
+        if (_overlayWindow == null || !_overlayWindow.IsVisible)
+            ShowOverlay();
+        else
+            _overlayWindow.Hide();
+    }
+
+    private void ShowOverlay()
+    {
+        if (_overlayWindow == null)
+        {
+            _overlayWindow = new OverlayWindow(_viewModel) { Owner = null };
+            // Позиция по умолчанию — нижний правый угол экрана
+            var screen = SystemParameters.WorkArea;
+            _overlayWindow.Left = screen.Right - _overlayWindow.Width - 20;
+            _overlayWindow.Top = screen.Bottom - _overlayWindow.Height - 20;
+        }
+        _overlayWindow.Show();
+        _viewModel.StatusMessage = "Оверлей показан";
+    }
+
+    // ==================== DRAG & DROP с превью ====================
+
+    private SoundClipViewModel? _draggedClip;
+    private DragGhostWindow? _dragGhost;
+
+    private void Card_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed) return;
+        if (sender is not FrameworkElement el) return;
+        if (el.Tag is not SoundClipViewModel clipVm) return;
+        if (_draggedClip != null) return;
+
+        _draggedClip = clipVm;
+        clipVm.IsDragging = true;
+
+        // Показываем призрак под курсором
+        _dragGhost = new DragGhostWindow(clipVm.Emoji);
+        _dragGhost.UpdatePosition(PointToScreen(e.GetPosition(this)));
+        _dragGhost.Show();
+
+        // Подписываемся на GiveFeedback для обновления позиции призрака
+        el.GiveFeedback += Card_GiveFeedback;
+
+        var data = new DataObject("SoundClipVM", clipVm);
+        DragDrop.DoDragDrop(el, data, DragDropEffects.Move);
+
+        // После завершения перетаскивания — убираем призрак
+        el.GiveFeedback -= Card_GiveFeedback;
+        _dragGhost?.Close();
+        _dragGhost = null;
+
+        ClearDropIndicators();
+        if (_draggedClip != null)
+        {
+            _draggedClip.IsDragging = false;
+            _draggedClip = null;
+        }
+    }
+
+    private void Card_GiveFeedback(object sender, GiveFeedbackEventArgs e)
+    {
+        if (_dragGhost != null)
+        {
+            var pos = Win32GetCursorPos();
+            _dragGhost.UpdatePosition(pos);
+            _dragGhost.Topmost = true;
+        }
+        e.UseDefaultCursors = false;
+        e.Handled = true;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool GetCursorPos(out POINT lpPoint);
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct POINT { public int X; public int Y; }
+
+    private static Point Win32GetCursorPos()
+    {
+        GetCursorPos(out POINT p);
+        return new Point(p.X, p.Y);
+    }
+
+    private void SoundboardPanel_DragOver(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent("SoundClipVM") || _draggedClip == null)
+        {
+            e.Effects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+        e.Effects = DragDropEffects.Move;
+        UpdateDropIndicator(e.GetPosition(SoundClipsList));
+        e.Handled = true;
+    }
+
+    private void SoundboardPanel_DragLeave(object sender, DragEventArgs e) => ClearDropIndicators();
+
+    private void SoundboardPanel_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent("SoundClipVM") || _draggedClip == null) { ClearDropIndicators(); return; }
+
+        var pos = e.GetPosition(SoundClipsList);
+        int targetIndex = GetDropIndex(pos);
+
+        int sourceIndex = _viewModel.SoundClips.IndexOf(_draggedClip);
+        ClearDropIndicators();
+        if (sourceIndex < 0) return;
+
+        if (sourceIndex < targetIndex) targetIndex--;
+        targetIndex = Math.Clamp(targetIndex, 0, _viewModel.SoundClips.Count - 1);
+        if (sourceIndex == targetIndex) return;
+
+        _viewModel.SoundClips.Move(sourceIndex, targetIndex);
+        _viewModel.ForceSave();
+    }
+
+    private void UpdateDropIndicator(Point position)
+    {
+        var generator = SoundClipsList.ItemContainerGenerator;
+        int count = _viewModel.SoundClips.Count;
+        int bestIndex = -1;
+        double bestDist = double.MaxValue;
+        bool beforeCard = true;
+
+        for (int i = 0; i < count; i++)
+        {
+            if (generator.ContainerFromIndex(i) is not FrameworkElement container) continue;
+            try
+            {
+                var transform = container.TransformToVisual(SoundClipsList);
+                var center = transform.Transform(new Point(container.ActualWidth / 2, container.ActualHeight / 2));
+                double dx = center.X - position.X;
+                double dy = center.Y - position.Y;
+                double dist = dx * dx + dy * dy;
+                if (dist < bestDist) { bestDist = dist; bestIndex = i; beforeCard = position.X < center.X; }
+            }
+            catch { }
+        }
+
+        ClearDropIndicators();
+        if (bestIndex >= 0 && bestIndex < count)
+        {
+            var target = _viewModel.SoundClips[bestIndex];
+            if (target == _draggedClip) return;
+            if (beforeCard) target.IsDropTargetBefore = true;
+            else target.IsDropTargetAfter = true;
+        }
+    }
+
+    private void ClearDropIndicators()
+    {
+        foreach (var clip in _viewModel.SoundClips)
+        { clip.IsDropTargetBefore = false; clip.IsDropTargetAfter = false; }
+    }
+
+    /// <summary>
+    /// Вычисляет индекс вставки по позиции курсора: находит ближайшую карточку
+    /// и определяет, вставлять перед ней (i) или после (i+1).
+    /// </summary>
+    private int GetDropIndex(Point position)
+    {
+        var generator = SoundClipsList.ItemContainerGenerator;
+        int count = _viewModel.SoundClips.Count;
+        if (count == 0) return 0;
+
+        int bestIndex = count;
+        double bestDist = double.MaxValue;
+
+        for (int i = 0; i < count; i++)
+        {
+            if (generator.ContainerFromIndex(i) is not FrameworkElement container) continue;
+            try
+            {
+                var transform = container.TransformToVisual(SoundClipsList);
+                var center = transform.Transform(new Point(container.ActualWidth / 2, container.ActualHeight / 2));
+                double dx = center.X - position.X;
+                double dy = center.Y - position.Y;
+                double dist = dx * dx + dy * dy;
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    bestIndex = position.X < center.X ? i : i + 1;
+                }
+            }
+            catch { }
+        }
+
+        return Math.Clamp(bestIndex, 0, count);
+    }
+
+    private void OnTrimClipRequested(object? sender, SoundClipViewModel clipVm)
+    {
+        var editor = new TrimEditorWindow(clipVm.Clip) { Owner = this };
+        if (editor.ShowDialog() == true && editor.Applied)
+        {
+            clipVm.Clip.SetTrim(editor.ResultTrimStart, editor.ResultTrimEnd);
+            clipVm.RefreshTrimInfo();
+            _viewModel.ForceSave();
+            _viewModel.StatusMessage = $"Обрезка применена: {clipVm.EffectiveName}";
+        }
+    }
+
+    private void OnWindowLoaded(object sender, RoutedEventArgs e)
+    {
+        _hotKeyManager.Initialize(this);
+        RegisterAllHotKeys();
+        InitializeTrayIcon();
+    }
+
+    private void InitializeTrayIcon()
+    {
+        var contextMenu = new ContextMenu();
+
+        var showItem = new MenuItem { Header = "Показать окно" };
+        showItem.Click += (s, e) => ShowFromTray();
+
+        var overlayItem = new MenuItem { Header = "🖥 Оверлей", IsCheckable = true };
+        overlayItem.Click += (s, e) =>
+        {
+            if (overlayItem.IsChecked) ShowOverlay();
+            else _overlayWindow?.Hide();
+        };
+
+        var startStopItem = new MenuItem { Header = "Запустить/Остановить" };
+        startStopItem.Click += (s, e) => _viewModel.StartStopCommand.Execute(null);
+
+        var autoStartItem = new MenuItem
+        {
+            Header = "Автозагрузка",
+            IsCheckable = true,
+            IsChecked = IsInStartup()
+        };
+        autoStartItem.Click += (s, e) => ToggleAutoStart(autoStartItem.IsChecked);
+
+        var exitItem = new MenuItem { Header = "Выход" };
+        exitItem.Click += (s, e) => ExitApplication();
+
+        var helpItem = new MenuItem { Header = "❓ Справка" };
+        helpItem.Click += (s, e) => ShowHelp_Click(this, e);
+
+        contextMenu.Items.Add(showItem);
+        contextMenu.Items.Add(overlayItem);
+        contextMenu.Items.Add(startStopItem);
+        contextMenu.Items.Add(new Separator());
+        contextMenu.Items.Add(autoStartItem);
+        contextMenu.Items.Add(new Separator());
+        contextMenu.Items.Add(helpItem);
+        contextMenu.Items.Add(new Separator());
+        contextMenu.Items.Add(exitItem);
+
+        _trayIcon = new TaskbarIcon
+        {
+            ToolTipText = "SoundMixer Pro",
+            ContextMenu = contextMenu,
+            Visibility = Visibility.Visible
+        };
+
+        try
+        {
+            var iconUri = new Uri("pack://application:,,,/Resources/Icons/app.ico");
+            var iconStream = Application.GetResourceStream(iconUri)?.Stream;
+            if (iconStream != null)
+                _trayIcon.Icon = new System.Drawing.Icon(iconStream);
+        }
+        catch
+        {
+            _trayIcon.Icon = System.Drawing.SystemIcons.Application;
+        }
+
+        _trayIcon.TrayMouseDoubleClick += (s, e) => ShowFromTray();
+    }
+
+    private void OnStateChanged(object? sender, EventArgs e)
+    {
+        // Кнопка «свернуть» (−) — стандартное сворачивание в таскбар.
+        // Прячем в трей только по крестику (см. OnWindowClosing).
+    }
+
+    private void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (!_isExiting)
+        {
+            // Крестик → прячем в трей (окно остаётся живым, вернуть через иконку трея)
+            e.Cancel = true;
+            Hide();
+        }
+    }
+
+    private void ShowFromTray()
+    {
+        Show();
+        WindowState = WindowState.Normal;
+        Activate();
+        Focus();
+    }
+
+    private void ExitApplication()
+    {
+        _isExiting = true;
+
+        // 1. Сначала сохраняем
+        try
+        {
+            _viewModel.ForceSave();
+            System.Diagnostics.Debug.WriteLine("[Exit] Settings saved");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Exit] Save error: {ex.Message}");
+        }
+
+        // 2. Потом освобождаем ресурсы
+        _hotKeyManager.Dispose();
+        _overlayWindow?.Close();
+        _trayIcon?.Dispose();
+        _viewModel.Dispose();
+
+        // 3. Закрываем
+        Application.Current.Shutdown();
+    }
+
+    // ==================== AUTO START ====================
+
+    private const string AppRegistryName = "SoundMixerPro";
+
+    private static bool IsInStartup()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", false);
+            return key?.GetValue(AppRegistryName) != null;
+        }
+        catch { return false; }
+    }
+
+    private static void ToggleAutoStart(bool enable)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
+            if (key == null) return;
+
+            if (enable)
+            {
+                var exePath = Environment.ProcessPath;
+                if (!string.IsNullOrEmpty(exePath))
+                    key.SetValue(AppRegistryName, $"\"{exePath}\" --minimized");
+            }
+            else
+            {
+                key.DeleteValue(AppRegistryName, false);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Ошибка: {ex.Message}");
+        }
+    }
+
+    // ==================== HOT KEYS ====================
+
+    private const string EngineKeyId = "__engine__";
+    private const string StopAllKeyId = "__stopall__";
+
+    private void RegisterAllHotKeys()
+    {
+        _hotKeyManager.UnregisterAll();
+        foreach (var clipVm in _viewModel.SoundClips)
+        {
+            if (!string.IsNullOrEmpty(clipVm.HotKeyRaw))
+            {
+                var clipId = clipVm.Id;
+                _hotKeyManager.Register(clipId, clipVm.HotKeyRaw, () =>
+                {
+                    Dispatcher.BeginInvoke(() => _viewModel.Engine.Soundboard.ToggleClip(clipId));
+                });
+            }
+        }
+
+        // Глобальные хоткеи движка и стоп-всех
+        RegisterGlobalHotKey(EngineKeyId, _viewModel.Engine.Settings.EngineHotKey,
+            () => Dispatcher.BeginInvoke(() => _viewModel.StartStopCommand.Execute(null)));
+        RegisterGlobalHotKey(StopAllKeyId, _viewModel.Engine.Settings.StopAllHotKey,
+            () => Dispatcher.BeginInvoke(() => _viewModel.StopAllClipsCommand.Execute(null)));
+
+        EngineKeyBox.Text = _viewModel.Engine.Settings.EngineHotKey ?? "Нет";
+        StopAllKeyBox.Text = _viewModel.Engine.Settings.StopAllHotKey ?? "Нет";
+    }
+
+    private void RegisterGlobalHotKey(string id, string? hotKey, Action callback)
+    {
+        if (string.IsNullOrEmpty(hotKey)) return;
+        _hotKeyManager.Unregister(id);
+        _hotKeyManager.Register(id, hotKey, callback);
+    }
+
+    private void EngineKeyBox_GotFocus(object sender, RoutedEventArgs e) => EngineKeyBox.Text = "Нажмите комбинацию...";
+
+    private void EngineKeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        e.Handled = true;
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (IsModifierKey(key)) return;
+        if (key == Key.Escape) { EngineKeyBox.Text = _viewModel.Engine.Settings.EngineHotKey ?? "Нет"; Keyboard.ClearFocus(); return; }
+
+        string hotKey = GlobalHotKeyManager.KeyEventToString(e);
+        if (!string.IsNullOrEmpty(hotKey))
+        {
+            _hotKeyManager.Unregister(EngineKeyId);
+            _viewModel.Engine.Settings.EngineHotKey = hotKey;
+            EngineKeyBox.Text = hotKey;
+            RegisterGlobalHotKey(EngineKeyId, hotKey,
+                () => Dispatcher.BeginInvoke(() => _viewModel.StartStopCommand.Execute(null)));
+            _viewModel.ForceSave();
+            _viewModel.StatusMessage = $"Горячая клавиша движка: {hotKey}";
+        }
+        Keyboard.ClearFocus();
+    }
+
+    private void ClearEngineKey_Click(object sender, RoutedEventArgs e)
+    {
+        _hotKeyManager.Unregister(EngineKeyId);
+        _viewModel.Engine.Settings.EngineHotKey = null;
+        EngineKeyBox.Text = "Нет";
+        _viewModel.ForceSave();
+    }
+
+    private void StopAllKeyBox_GotFocus(object sender, RoutedEventArgs e) => StopAllKeyBox.Text = "Нажмите комбинацию...";
+
+    private void StopAllKeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        e.Handled = true;
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (IsModifierKey(key)) return;
+        if (key == Key.Escape) { StopAllKeyBox.Text = _viewModel.Engine.Settings.StopAllHotKey ?? "Нет"; Keyboard.ClearFocus(); return; }
+
+        string hotKey = GlobalHotKeyManager.KeyEventToString(e);
+        if (!string.IsNullOrEmpty(hotKey))
+        {
+            _hotKeyManager.Unregister(StopAllKeyId);
+            _viewModel.Engine.Settings.StopAllHotKey = hotKey;
+            StopAllKeyBox.Text = hotKey;
+            RegisterGlobalHotKey(StopAllKeyId, hotKey,
+                () => Dispatcher.BeginInvoke(() => _viewModel.StopAllClipsCommand.Execute(null)));
+            _viewModel.ForceSave();
+            _viewModel.StatusMessage = $"Горячая клавиша «стоп все»: {hotKey}";
+        }
+        Keyboard.ClearFocus();
+    }
+
+    private void ClearStopAllKey_Click(object sender, RoutedEventArgs e)
+    {
+        _hotKeyManager.Unregister(StopAllKeyId);
+        _viewModel.Engine.Settings.StopAllHotKey = null;
+        StopAllKeyBox.Text = "Нет";
+        _viewModel.ForceSave();
+    }
+
+    private static bool IsModifierKey(Key key) =>
+        key == Key.LeftCtrl || key == Key.RightCtrl ||
+        key == Key.LeftAlt || key == Key.RightAlt ||
+        key == Key.LeftShift || key == Key.RightShift ||
+        key == Key.LWin || key == Key.RWin;
+
+    protected override void OnClosed(EventArgs e)
+    {
+        if (!_isExiting)
+        {
+            // Если OnClosed вызвался без ExitApplication (например Alt+F4 дважды)
+            try { _viewModel.ForceSave(); } catch { }
+        }
+        _hotKeyManager.Dispose();
+        _trayIcon?.Dispose();
+        _viewModel.Dispose();
+        base.OnClosed(e);
+    }
+}

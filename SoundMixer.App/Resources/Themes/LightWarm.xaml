@@ -1,0 +1,40 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Светлая · Песочная (тёплая, уютная, приглушённая) -->
+    <SolidColorBrush x:Key="WindowBackground" Color="#FFFAF5EC" />
+    <SolidColorBrush x:Key="PanelBackground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="CardBackground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="InputBackground" Color="#FFF2EADC" />
+    <SolidColorBrush x:Key="BorderColor" Color="#FFE5D8C5" />
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxForeground" Color="#FF3D2B1F" />
+    <SolidColorBrush x:Key="ComboBoxDropdownBackground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxHoverBackground" Color="#FFF8EBD4" />
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#FFD4A04E" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFB8843A" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFCE6E6E" />
+
+    <SolidColorBrush x:Key="TextPrimary" Color="#FF3D2B1F" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#FF8B7060" />
+    <SolidColorBrush x:Key="TextMuted" Color="#FFAE9C8C" />
+    <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFFFF" />
+
+    <SolidColorBrush x:Key="LevelBarBackground" Color="#FFEAE0D0" />
+    <SolidColorBrush x:Key="LevelBarInput" Color="#FFD4A04E" />
+    <SolidColorBrush x:Key="LevelBarOutput" Color="#FFB8843A" />
+
+    <SolidColorBrush x:Key="EmojiButtonBackground" Color="#11000000" />
+    <SolidColorBrush x:Key="ToolButtonBackground" Color="#FFF2EADC" />
+    <SolidColorBrush x:Key="DeleteButtonBackground" Color="#22CE6E6E" />
+    <SolidColorBrush x:Key="SeparatorBrush" Color="#FFEAE0D0" />
+    <SolidColorBrush x:Key="ClipPlayingBrush" Color="#FFD4A04E" />
+    <SolidColorBrush x:Key="ClipStoppedBrush" Color="#FFB8843A" />
+
+    <SolidColorBrush x:Key="ScrollBarBackground" Color="#FFFAF5EC" />
+    <SolidColorBrush x:Key="ScrollBarThumb" Color="#FFD8CAB4" />
+
+    <system:String x:Key="ThemeName">Светлая · Песочная</system:String>
+</ResourceDictionary>
