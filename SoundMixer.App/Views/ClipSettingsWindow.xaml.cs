@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using SoundMixer.App.Helpers;
+using SoundMixer.App.Localization;
 using SoundMixer.App.ViewModels;
 
 namespace SoundMixer.App.Views;
@@ -43,7 +44,7 @@ public partial class ClipSettingsWindow : Window
 
     private void UpdateTrimInfo()
     {
-        TrimInfoText.Text = _clipVm.IsTrimmed ? _clipVm.TrimInfo : "Без обрезки";
+        TrimInfoText.Text = _clipVm.IsTrimmed ? _clipVm.TrimInfo : LocalizationManager.Instance["ClipSettings.NoTrim"];
     }
 
     private void PickEmoji_Click(object sender, RoutedEventArgs e)
@@ -58,7 +59,7 @@ public partial class ClipSettingsWindow : Window
 
     private void HotKeyBox_GotFocus(object sender, RoutedEventArgs e)
     {
-        HotKeyBox.Text = "Нажмите комбинацию...";
+        HotKeyBox.Text = LocalizationManager.Instance["Main.HotkeyPlaceholder"];
     }
 
     private void HotKeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -81,7 +82,7 @@ public partial class ClipSettingsWindow : Window
     private void ClearHotKey_Click(object sender, RoutedEventArgs e)
     {
         _newHotKey = null;
-        HotKeyBox.Text = "Нет";
+        HotKeyBox.Text = LocalizationManager.Instance["Common.None"];
     }
 
     private void Trim_Click(object sender, RoutedEventArgs e)
@@ -104,7 +105,8 @@ public partial class ClipSettingsWindow : Window
 
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
-        var result = MessageBox.Show($"Удалить \"{_clipVm.EffectiveName}\"?", "Удаление",
+        var loc = LocalizationManager.Instance;
+        var result = MessageBox.Show(loc.Format("ClipSettings.DeleteConfirm", _clipVm.EffectiveName), loc["ClipSettings.DeleteTitle"],
             MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (result == MessageBoxResult.Yes)
         {

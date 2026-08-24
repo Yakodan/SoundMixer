@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:converters="clr-namespace:SoundMixer.App.Converters"
         xmlns:helpers="clr-namespace:SoundMixer.App.Helpers"
+        xmlns:loc="clr-namespace:SoundMixer.App.Localization"
         Title="🎙 SoundMixer Pro"
         Height="760" Width="1120"
         MinHeight="620" MinWidth="960"
@@ -42,20 +43,31 @@
                     <Button Content="{Binding StartStopButtonText}"
                             Command="{Binding StartStopCommand}"
                             Style="{StaticResource PlayButton}" />
-                    <Button Content="🖥 Оверлей" Click="ToggleOverlay_Click"
+                    <Button Content="{Binding [Main.Overlay], Source={x:Static loc:LocalizationManager.Instance}}"
+                            Click="ToggleOverlay_Click"
                             Style="{StaticResource ModernButton}"
                             Background="{DynamicResource ToolButtonBackground}"
                             Margin="8,0,0,0" Padding="12,8"
-                            ToolTip="Показать/скрыть игровой оверлей" />
+                            ToolTip="{Binding [Main.OverlayTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                     <Button Content="❓" Click="ShowHelp_Click"
                             Style="{StaticResource ModernButton}"
                             Background="{DynamicResource ToolButtonBackground}"
                             Margin="6,0,0,0" Padding="10,8"
-                            ToolTip="Справка" />
+                            ToolTip="{Binding [Main.HelpTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Тема:" Foreground="{DynamicResource TextSecondary}" FontSize="12"
+                    <TextBlock Text="{Binding [App.Lang], Source={x:Static loc:LocalizationManager.Instance}}"
+                               Foreground="{DynamicResource TextSecondary}" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox ItemsSource="{Binding AvailableLanguages}"
+                              SelectedValue="{Binding SelectedLanguage}"
+                              SelectedValuePath="TwoLetterISOLanguageName"
+                              DisplayMemberPath="NativeName"
+                              Width="90" Margin="0,0,14,0"
+                              Style="{StaticResource ModernComboBox}" />
+                    <TextBlock Text="{Binding [Main.ThemeLabel], Source={x:Static loc:LocalizationManager.Instance}}"
+                               Foreground="{DynamicResource TextSecondary}" FontSize="12"
                                VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ComboBox ItemsSource="{Binding AvailableThemes}"
                               SelectedItem="{Binding SelectedTheme}"
@@ -70,11 +82,11 @@
                     <Button Content="🔄" Command="{Binding RefreshDevicesCommand}"
                             Style="{StaticResource ModernButton}"
                             Background="{DynamicResource ToolButtonBackground}"
-                            Padding="10,8" Margin="4,0" ToolTip="Обновить список устройств" />
+                            Padding="10,8" Margin="4,0" ToolTip="{Binding [Main.RefreshTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                     <Button Content="💾" Command="{Binding SaveSettingsCommand}"
                             Style="{StaticResource ModernButton}"
                             Background="{DynamicResource ToolButtonBackground}"
-                            Padding="10,8" Margin="4,0,0,0" ToolTip="Сохранить настройки" />
+                            Padding="10,8" Margin="4,0,0,0" ToolTip="{Binding [Main.SaveTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -91,25 +103,25 @@
             <TabControl Grid.Column="0" Style="{StaticResource ModernTabControl}">
 
                 <!-- ВКЛАДКА: МИКСЕР -->
-                <TabItem Header="🔊 Микшер" Style="{StaticResource ModernTabItem}">
+                <TabItem Header="{Binding [Main.Tab.Mixer], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernTabItem}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,4,8,0">
                         <StackPanel Margin="0,0,4,0">
 
-                            <GroupBox Header="Устройства" Style="{StaticResource ModernGroupBox}">
+                            <GroupBox Header="{Binding [Main.Section.Devices], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <StackPanel>
-                                    <TextBlock Text="Микрофон" Style="{StaticResource ModernLabel}" />
+                                    <TextBlock Text="{Binding [Main.Device.Mic], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" />
                                     <ComboBox ItemsSource="{Binding InputDevices}"
                                               SelectedItem="{Binding SelectedInputDevice}"
                                               DisplayMemberPath="Name"
                                               Style="{StaticResource ModernComboBox}" Margin="0,3,0,10" />
 
-                                    <TextBlock Text="Виртуальный кабель" Style="{StaticResource ModernLabel}" />
+                                    <TextBlock Text="{Binding [Main.Device.VirtualCable], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" />
                                     <ComboBox ItemsSource="{Binding VirtualCableDevices}"
                                               SelectedItem="{Binding SelectedVirtualCable}"
                                               DisplayMemberPath="Name"
                                               Style="{StaticResource ModernComboBox}" Margin="0,3,0,10" />
 
-                                    <TextBlock Text="Наушники (мониторинг)" Style="{StaticResource ModernLabel}" />
+                                    <TextBlock Text="{Binding [Main.Device.Output], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" />
                                     <ComboBox ItemsSource="{Binding OutputDevices}"
                                               SelectedItem="{Binding SelectedOutputDevice}"
                                               DisplayMemberPath="Name"
@@ -117,18 +129,16 @@
                                 </StackPanel>
                             </GroupBox>
 
-                            <GroupBox Header="Уровни сигнала" Style="{StaticResource ModernGroupBox}">
+                            <GroupBox Header="{Binding [Main.Section.Levels], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource ModernLabel}">
-                                        <Run Text="Вход" Foreground="{DynamicResource TextSecondary}" FontSize="12" />
-                                    </TextBlock>
+                                    <TextBlock Text="{Binding [Main.Level.Input], Source={x:Static loc:LocalizationManager.Instance}}"
+                                               Foreground="{DynamicResource TextSecondary}" FontSize="12" Style="{StaticResource ModernLabel}" />
                                     <Border Background="{DynamicResource LevelBarBackground}" CornerRadius="3" Height="8" Margin="0,3,0,10">
                                         <Border Background="{DynamicResource LevelBarInput}" CornerRadius="3" HorizontalAlignment="Left"
                                                 Width="{Binding InputLevel, Converter={StaticResource LevelToWidthConverter}, ConverterParameter=280}" />
                                     </Border>
-                                    <TextBlock Style="{StaticResource ModernLabel}">
-                                        <Run Text="Выход" Foreground="{DynamicResource TextSecondary}" FontSize="12" />
-                                    </TextBlock>
+                                    <TextBlock Text="{Binding [Main.Level.Output], Source={x:Static loc:LocalizationManager.Instance}}"
+                                               Foreground="{DynamicResource TextSecondary}" FontSize="12" Style="{StaticResource ModernLabel}" />
                                     <Border Background="{DynamicResource LevelBarBackground}" CornerRadius="3" Height="8" Margin="0,3,0,0">
                                         <Border Background="{DynamicResource LevelBarOutput}" CornerRadius="3" HorizontalAlignment="Left"
                                                 Width="{Binding OutputLevel, Converter={StaticResource LevelToWidthConverter}, ConverterParameter=280}" />
@@ -136,57 +146,60 @@
                                 </StackPanel>
                             </GroupBox>
 
-                            <GroupBox Header="Громкость и мониторинг" Style="{StaticResource ModernGroupBox}">
+                            <GroupBox Header="{Binding [Main.Section.Volume], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource ModernLabel}">
-                                        <Run Text="Микрофон: " /><Run Text="{Binding MicrophoneVolume, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
-                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding [Main.Volume.Mic], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" />
+                                        <TextBlock Text="{Binding MicrophoneVolume, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
                                     <Slider Value="{Binding MicrophoneVolume}" Minimum="0" Maximum="2" Style="{StaticResource ModernSlider}" Margin="0,4,0,10" />
 
-                                    <TextBlock Style="{StaticResource ModernLabel}">
-                                        <Run Text="Саундборд: " /><Run Text="{Binding SoundboardVolume, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
-                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding [Main.Volume.Soundboard], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" />
+                                        <TextBlock Text="{Binding SoundboardVolume, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
                                     <Slider Value="{Binding SoundboardVolume}" Minimum="0" Maximum="2" Style="{StaticResource ModernSlider}" Margin="0,4,0,12" />
 
                                     <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,2,0,10" />
 
-                                    <CheckBox Content="🎧 Включить мониторинг" IsChecked="{Binding MonitorEnabled}"
+                                    <CheckBox Content="{Binding [Main.Volume.MonitorToggle], Source={x:Static loc:LocalizationManager.Instance}}" IsChecked="{Binding MonitorEnabled}"
                                               Style="{StaticResource ModernCheckBox}" FontWeight="SemiBold" />
                                     <StackPanel Margin="28,4,0,2">
-                                        <CheckBox Content="🎙 Слышать свой голос" IsChecked="{Binding MonitorMicrophone}" Style="{StaticResource ModernCheckBox}" />
-                                        <CheckBox Content="🔊 Слышать звуки" IsChecked="{Binding MonitorSoundboard}" Style="{StaticResource ModernCheckBox}" />
+                                        <CheckBox Content="{Binding [Main.Volume.MonitorMic], Source={x:Static loc:LocalizationManager.Instance}}" IsChecked="{Binding MonitorMicrophone}" Style="{StaticResource ModernCheckBox}" />
+                                        <CheckBox Content="{Binding [Main.Volume.MonitorSnd], Source={x:Static loc:LocalizationManager.Instance}}" IsChecked="{Binding MonitorSoundboard}" Style="{StaticResource ModernCheckBox}" />
                                     </StackPanel>
 
-                                    <TextBlock Style="{StaticResource ModernLabel}" Margin="0,10,0,0">
-                                        <Run Text="Громкость мониторинга: " /><Run Text="{Binding MonitorVolume, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
-                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <TextBlock Text="{Binding [Main.Volume.MonitorVolume], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" Margin="0,0" />
+                                        <TextBlock Text="{Binding MonitorVolume, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
                                     <Slider Value="{Binding MonitorVolume}" Minimum="0" Maximum="1" Style="{StaticResource ModernSlider}" Margin="0,4,0,0" />
                                 </StackPanel>
                             </GroupBox>
 
-                            <GroupBox Header="⚡ Глобальные горячие клавиши" Style="{StaticResource ModernGroupBox}">
+                            <GroupBox Header="{Binding [Main.Section.Hotkeys], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <StackPanel>
-                                    <TextBlock Text="▶/⏸ Запуск / стоп движка" Style="{StaticResource ModernLabel}" Margin="0,0,0,3" />
+                                    <TextBlock Text="{Binding [Main.Hotkeys.Engine], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" Margin="0,0,0,3" />
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                         <TextBox x:Name="EngineKeyBox" Width="160" FontSize="12" IsReadOnly="True"
                                                  Style="{StaticResource ModernTextBox}"
                                                  GotFocus="EngineKeyBox_GotFocus"
                                                  PreviewKeyDown="EngineKeyBox_PreviewKeyDown"
-                                                 ToolTip="Кликните и нажмите комбинацию клавиш" />
-                                        <Button Content="Очистить" Click="ClearEngineKey_Click"
+                                                 ToolTip="{Binding [Main.HotkeyTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
+                                        <Button Content="{Binding [Common.Clear], Source={x:Static loc:LocalizationManager.Instance}}" Click="ClearEngineKey_Click"
                                                 Style="{StaticResource ModernButton}"
                                                 Background="{DynamicResource ToolButtonBackground}"
                                                 Padding="8,4" FontSize="11" Margin="8,0,0,0" />
                                     </StackPanel>
 
-                                    <TextBlock Text="⏹ Остановить все звуки" Style="{StaticResource ModernLabel}" Margin="0,0,0,3" />
+                                    <TextBlock Text="{Binding [Main.Hotkeys.StopAll], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" Margin="0,0,0,3" />
                                     <StackPanel Orientation="Horizontal">
                                         <TextBox x:Name="StopAllKeyBox" Width="160" FontSize="12" IsReadOnly="True"
                                                  Style="{StaticResource ModernTextBox}"
                                                  GotFocus="StopAllKeyBox_GotFocus"
                                                  PreviewKeyDown="StopAllKeyBox_PreviewKeyDown"
-                                                 ToolTip="Кликните и нажмите комбинацию клавиш" />
-                                        <Button Content="Очистить" Click="ClearStopAllKey_Click"
+                                                 ToolTip="{Binding [Main.HotkeyTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
+                                        <Button Content="{Binding [Common.Clear], Source={x:Static loc:LocalizationManager.Instance}}" Click="ClearStopAllKey_Click"
                                                 Style="{StaticResource ModernButton}"
                                                 Background="{DynamicResource ToolButtonBackground}"
                                                 Padding="8,4" FontSize="11" Margin="8,0,0,0" />
@@ -199,14 +212,14 @@
                 </TabItem>
 
                 <!-- ВКЛАДКА: ЭФФЕКТЫ -->
-                <TabItem Header="🎚 Эффекты" Style="{StaticResource ModernTabItem}">
+                <TabItem Header="{Binding [Main.Tab.Effects], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernTabItem}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,4,8,0">
                         <StackPanel Margin="0,0,4,0">
 
-                            <GroupBox Header="🎤 Голосовые эффекты" Style="{StaticResource ModernGroupBox}">
+                            <GroupBox Header="{Binding [Main.Fx.Group.Voice], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <StackPanel>
                                     <WrapPanel Margin="0,0,0,12">
-                                        <Button Content="✕ Выкл" Command="{Binding SetVoiceEffectCommand}" CommandParameter="0" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Off], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="0" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -216,7 +229,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="🐿 Писклявый" Command="{Binding SetVoiceEffectCommand}" CommandParameter="1" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Squeaky], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="1" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -226,7 +239,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="🔊 Бас" Command="{Binding SetVoiceEffectCommand}" CommandParameter="2" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Bass], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="2" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -236,7 +249,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="🤖 Робот" Command="{Binding SetVoiceEffectCommand}" CommandParameter="3" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Robot], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="3" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -246,7 +259,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="📡 Эхо" Command="{Binding SetVoiceEffectCommand}" CommandParameter="4" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Echo], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="4" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -256,7 +269,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="🌌 Космос" Command="{Binding SetVoiceEffectCommand}" CommandParameter="5" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Space], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="5" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -266,7 +279,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="☎ Телефон" Command="{Binding SetVoiceEffectCommand}" CommandParameter="6" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Phone], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="6" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -276,7 +289,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="〰 Тремоло" Command="{Binding SetVoiceEffectCommand}" CommandParameter="7" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Tremolo], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="7" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -286,7 +299,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="🌊 Под водой" Command="{Binding SetVoiceEffectCommand}" CommandParameter="8" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Underwater], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="8" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -296,7 +309,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="📣 Мегафон" Command="{Binding SetVoiceEffectCommand}" CommandParameter="9" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Megaphone], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="9" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -306,7 +319,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="🎵 Вибрато" Command="{Binding SetVoiceEffectCommand}" CommandParameter="10" Margin="0,0,4,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Vibrato], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="10" Margin="0,0,4,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -316,7 +329,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
-                                        <Button Content="😈 Демон" Command="{Binding SetVoiceEffectCommand}" CommandParameter="11" Margin="0,0,0,4" Padding="10,7" FontSize="12">
+                                        <Button Content="{Binding [Main.Fx.Demon], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding SetVoiceEffectCommand}" CommandParameter="11" Margin="0,0,0,4" Padding="10,7" FontSize="12">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
@@ -328,49 +341,54 @@
                                         </Button>
                                     </WrapPanel>
 
-                                    <TextBlock Style="{StaticResource ModernLabel}">
-                                        <Run Text="Интенсивность: " /><Run Text="{Binding VoiceEffectAmount, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
-                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding [Main.Fx.Intensity], Source={x:Static loc:LocalizationManager.Instance}}" />
+                                        <TextBlock Text="{Binding VoiceEffectAmount, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
                                     <Slider Value="{Binding VoiceEffectAmount}" Minimum="0" Maximum="1" Style="{StaticResource ModernSlider}" Margin="0,4,0,0"
                                             IsEnabled="{Binding VoiceEffectEnabled}" />
                                 </StackPanel>
                             </GroupBox>
 
-                            <GroupBox Header="🔇 Шумовой гейт" Style="{StaticResource ModernGroupBox}">
+                            <GroupBox Header="{Binding [Main.Fx.Group.NoiseGate], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <StackPanel>
-                                    <CheckBox Content="Включить" IsChecked="{Binding NoiseGateEnabled}" Style="{StaticResource ModernCheckBox}" />
-                                    <TextBlock Style="{StaticResource ModernLabel}" Margin="0,6,0,0">
-                                        <Run Text="Порог: " /><Run Text="{Binding NoiseGateThreshold, StringFormat='{}{0:F0} дБ'}" Foreground="{DynamicResource AccentBrush}" />
-                                    </TextBlock>
+                                    <CheckBox Content="{Binding [Common.Enable], Source={x:Static loc:LocalizationManager.Instance}}" IsChecked="{Binding NoiseGateEnabled}" Style="{StaticResource ModernCheckBox}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="{Binding [Common.Threshold], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" Margin="0,0" />
+                                        <TextBlock Text="{Binding NoiseGateThreshold, StringFormat='{}{0:F0} дБ'}" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
                                     <Slider Value="{Binding NoiseGateThreshold}" Minimum="-60" Maximum="-10" Style="{StaticResource ModernSlider}" Margin="0,4,0,0" />
                                 </StackPanel>
                             </GroupBox>
 
-                            <GroupBox Header="🧹 Шумоподавление" Style="{StaticResource ModernGroupBox}">
+                            <GroupBox Header="{Binding [Main.Fx.Group.NoiseSuppression], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <StackPanel>
-                                    <CheckBox Content="Включить" IsChecked="{Binding NoiseSuppressionEnabled}" Style="{StaticResource ModernCheckBox}" />
-                                    <TextBlock Style="{StaticResource ModernLabel}" Margin="0,6,0,0">
-                                        <Run Text="Степень: " /><Run Text="{Binding NoiseSuppressionAmount, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
-                                    </TextBlock>
+                                    <CheckBox Content="{Binding [Common.Enable], Source={x:Static loc:LocalizationManager.Instance}}" IsChecked="{Binding NoiseSuppressionEnabled}" Style="{StaticResource ModernCheckBox}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="{Binding [Main.Fx.Degree], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" Margin="0,0" />
+                                        <TextBlock Text="{Binding NoiseSuppressionAmount, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
                                     <Slider Value="{Binding NoiseSuppressionAmount}" Minimum="0" Maximum="1" Style="{StaticResource ModernSlider}" Margin="0,4,0,0" />
                                 </StackPanel>
                             </GroupBox>
 
-                            <GroupBox Header="🔨 Компрессор" Style="{StaticResource ModernGroupBox}">
+                            <GroupBox Header="{Binding [Main.Fx.Group.Compressor], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <StackPanel>
-                                    <CheckBox Content="Включить" IsChecked="{Binding CompressorEnabled}" Style="{StaticResource ModernCheckBox}" />
-                                    <TextBlock Style="{StaticResource ModernLabel}" Margin="0,6,0,0">
-                                        <Run Text="Порог: " /><Run Text="{Binding CompressorThreshold, StringFormat='{}{0:F0} дБ'}" Foreground="{DynamicResource AccentBrush}" />
-                                    </TextBlock>
+                                    <CheckBox Content="{Binding [Common.Enable], Source={x:Static loc:LocalizationManager.Instance}}" IsChecked="{Binding CompressorEnabled}" Style="{StaticResource ModernCheckBox}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="{Binding [Common.Threshold], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" Margin="0,0" />
+                                        <TextBlock Text="{Binding CompressorThreshold, StringFormat='{}{0:F0} дБ'}" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
                                     <Slider Value="{Binding CompressorThreshold}" Minimum="-50" Maximum="0" Style="{StaticResource ModernSlider}" Margin="0,4,0,10" />
-                                    <TextBlock Style="{StaticResource ModernLabel}">
-                                        <Run Text="Степень сжатия: " /><Run Text="{Binding CompressorRatio, StringFormat='{}{0:F1}:1'}" Foreground="{DynamicResource AccentBrush}" />
-                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding [Main.Fx.CompressionRatio], Source={x:Static loc:LocalizationManager.Instance}}" />
+                                        <TextBlock Text="{Binding CompressorRatio, StringFormat='{}{0:F1}:1'}" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
                                     <Slider Value="{Binding CompressorRatio}" Minimum="1" Maximum="20" Style="{StaticResource ModernSlider}" Margin="0,4,0,0" />
                                 </StackPanel>
                             </GroupBox>
 
-                            <GroupBox Header="🎛 Эквалайзер (10 полос)" Style="{StaticResource ModernGroupBox}">
+                            <GroupBox Header="{Binding [Main.Fx.Group.Equalizer], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <ItemsControl ItemsSource="{Binding EqualizerBands}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -409,12 +427,12 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="🎵 Звуки" FontSize="17" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding [Main.Soundboard.Title], Source={x:Static loc:LocalizationManager.Instance}}" FontSize="17" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
-                            <Button Content="＋ Добавить" Command="{Binding AddSoundClipCommand}"
+                            <Button Content="{Binding [Main.Soundboard.Add], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding AddSoundClipCommand}"
                                     Style="{StaticResource ModernButton}" Margin="0,0,6,0" />
-                            <Button Content="⏹ Остановить всё" Command="{Binding StopAllClipsCommand}"
+                            <Button Content="{Binding [Main.Soundboard.StopAll], Source={x:Static loc:LocalizationManager.Instance}}" Command="{Binding StopAllClipsCommand}"
                                     Style="{StaticResource DangerButton}" />
                         </StackPanel>
                     </Grid>
@@ -533,9 +551,9 @@
                                         Visibility="{Binding SoundClips.Count, Converter={StaticResource CountToVis}}"
                                         Margin="20">
                                 <TextBlock Text="🔈" FontSize="56" HorizontalAlignment="Center" Opacity="0.4" Margin="0,0,0,16" />
-                                <TextBlock Text="Здесь пока пусто" FontSize="16" FontWeight="SemiBold"
+                                <TextBlock Text="{Binding [Main.Soundboard.EmptyTitle], Source={x:Static loc:LocalizationManager.Instance}}" FontSize="16" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" Margin="0,0,0,6" />
-                                <TextBlock Text="Нажмите «＋ Добавить» или перетащите&#x0a;сюда аудиофайлы"
+                                <TextBlock Text="{Binding [Main.Soundboard.EmptyHint], Source={x:Static loc:LocalizationManager.Instance}}"
                                            TextAlignment="Center" FontSize="12.5"
                                            Foreground="{DynamicResource TextMuted}" MaxWidth="280" />
                             </StackPanel>
@@ -548,14 +566,14 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock VerticalAlignment="Center">
-                                <Run Text="💾 Хранилище: " Foreground="{DynamicResource TextMuted}" FontSize="11.5" />
-                                <Run Text="{Binding StorageSize, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" FontWeight="SemiBold" />
-                            </TextBlock>
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center">
-                                <Run Text="Звуков: " Foreground="{DynamicResource TextMuted}" FontSize="11.5" />
-                                <Run Text="{Binding SoundClips.Count, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" FontWeight="SemiBold" />
-                            </TextBlock>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding [Main.Footer.Storage], Source={x:Static loc:LocalizationManager.Instance}}" Foreground="{DynamicResource TextMuted}" FontSize="11.5" />
+                                <TextBlock Text="{Binding StorageSize, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding [Main.Footer.Sounds], Source={x:Static loc:LocalizationManager.Instance}}" Foreground="{DynamicResource TextMuted}" FontSize="11.5" />
+                                <TextBlock Text="{Binding SoundClips.Count, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" FontWeight="SemiBold" />
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </Grid>
@@ -573,9 +591,10 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Ellipse Width="9" Height="9" Margin="10,0,0,0"
                              Fill="{Binding IsRunning, Converter={StaticResource BoolToColorConverter}}" />
-                    <TextBlock Foreground="{DynamicResource TextSecondary}" FontSize="12.5" VerticalAlignment="Center" Margin="7,0,0,0">
-                        <Run Text="Движок: " /><Run Text="{Binding IsRunning, StringFormat='{}{0:вкл;выкл}'}" FontWeight="SemiBold" />
-                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="7,0,0,0">
+                        <TextBlock Text="{Binding [Main.Status.Engine], Source={x:Static loc:LocalizationManager.Instance}}" Foreground="{DynamicResource TextSecondary}" FontSize="12.5" />
+                        <TextBlock Text="{Binding EngineStateText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" FontSize="12.5" />
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </Border>

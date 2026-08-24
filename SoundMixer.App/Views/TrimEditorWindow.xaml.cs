@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using SoundMixer.App.Localization;
 using SoundMixer.Core.Soundboard;
 
 namespace SoundMixer.App.Views;
@@ -44,8 +45,8 @@ public partial class TrimEditorWindow : Window
         _viewStartSeconds = 0;
         _viewEndSeconds = _fullDurationSeconds;
 
-        TitleText.Text = $"Обрезка: {clip.Info.EffectiveName}";
-        DurationText.Text = $"Полная длительность: {FormatTime(_fullDurationSeconds)}";
+        TitleText.Text = LocalizationManager.Instance.Format("Trim.Of", clip.Info.EffectiveName);
+        DurationText.Text = LocalizationManager.Instance.Format("Trim.FullDuration", FormatTime(_fullDurationSeconds));
 
         _waveformData = GetNormalizedWaveform(800);
 
@@ -185,9 +186,10 @@ public partial class TrimEditorWindow : Window
 
     private void UpdateLabels()
     {
-        StartTimeText.Text = $"Начало: {FormatTime(_trimStartSeconds)}";
-        EndTimeText.Text = $"Конец: {FormatTime(_trimEndSeconds)}";
-        TrimmedDurationText.Text = $"Выбрано: {FormatTime(_trimEndSeconds - _trimStartSeconds)}";
+        var loc = LocalizationManager.Instance;
+        StartTimeText.Text = loc.Format("Trim.StartLabel", FormatTime(_trimStartSeconds));
+        EndTimeText.Text = loc.Format("Trim.EndLabel", FormatTime(_trimEndSeconds));
+        TrimmedDurationText.Text = loc.Format("Trim.SelectedLabel", FormatTime(_trimEndSeconds - _trimStartSeconds));
     }
 
     private void UpdateInputs()
@@ -358,7 +360,7 @@ public partial class TrimEditorWindow : Window
         if (seconds < 0) seconds = 0;
         var ts = TimeSpan.FromSeconds(seconds);
         return ts.TotalMinutes >= 1
-            ? $"{(int)ts.TotalMinutes}:{ts.Seconds:D2}.{ts.Milliseconds / 10:D2}"
-            : $"{ts.Seconds}.{ts.Milliseconds / 10:D2}с";
+            ? LocalizationManager.Instance.Format("Trim.Time.Min", (int)ts.TotalMinutes, ts.Seconds, ts.Milliseconds / 10)
+            : LocalizationManager.Instance.Format("Trim.Time.Sec", ts.Seconds, ts.Milliseconds / 10);
     }
 }

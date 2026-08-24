@@ -1,5 +1,7 @@
 namespace SoundMixer.App.Helpers;
 
+using SoundMixer.App.Localization;
+
 public static class ThemeManager
 {
     public static readonly string[] AvailableThemes = new[]
@@ -57,23 +59,10 @@ public static class ThemeManager
     }
 
     /// <summary>
-    /// Понятные русские названия тем для выпадающего списка.
+    /// Локализованные названия тем для выпадающего списка (ключи Theme.Name.*).
     /// </summary>
     public static string GetDisplayName(string themeName)
     {
-        return themeName switch
-        {
-            "DarkPurple" => "Тёмная · Фиолетовая",
-            "DarkBlue" => "Тёмная · Синяя",
-            "DarkGreen" => "Тёмная · Зелёная",
-            "DarkRed" => "Тёмная · Бордовая",
-            "DarkSlate" => "Тёмная · Графит",
-            "LightClean" => "Светлая · Минимал",
-            "LightWarm" => "Светлая · Песочная",
-            "LightRose" => "Светлая · Розовая",
-            "LightMint" => "Светлая · Мятная",
-            "LightCloud" => "Светлая · Облачная",
-            _ => themeName
-        };
+        return LocalizationManager.Instance["Theme.Name." + themeName];
     }
 }

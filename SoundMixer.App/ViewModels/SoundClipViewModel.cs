@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using SoundMixer.App.Localization;
 using SoundMixer.Core.Soundboard;
 
 namespace SoundMixer.App.ViewModels;
@@ -95,7 +96,7 @@ public class SoundClipViewModel : INotifyPropertyChanged
         set { _clip.Info.Color = value; OnPropertyChanged(); }
     }
 
-    public string HotKeyDisplay => string.IsNullOrEmpty(_clip.Info.HotKey) ? "Нет" : _clip.Info.HotKey;
+    public string HotKeyDisplay => string.IsNullOrEmpty(_clip.Info.HotKey) ? LocalizationManager.Instance["Common.None"] : _clip.Info.HotKey;
 
     public string? HotKeyRaw
     {
@@ -129,12 +130,12 @@ public class SoundClipViewModel : INotifyPropertyChanged
 
     private static string FormatDuration(TimeSpan ts)
     {
-        return ts.TotalMinutes >= 1 ? ts.ToString(@"m\:ss") : $"{ts.TotalSeconds:F1}с";
+        return ts.TotalMinutes >= 1 ? ts.ToString(@"m\:ss") : LocalizationManager.Instance.Format("Common.SecShort", ts.TotalSeconds);
     }
 
     private static string FormatSeconds(double s)
     {
-        return s < 60 ? $"{s:F1}с" : TimeSpan.FromSeconds(s).ToString(@"m\:ss\.f");
+        return s < 60 ? LocalizationManager.Instance.Format("Common.SecShort", s) : TimeSpan.FromSeconds(s).ToString(@"m\:ss\.f");
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
