@@ -1,5 +1,8 @@
 using SoundMixer.App.Localization;
+using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 
@@ -7,12 +10,33 @@ namespace SoundMixer.App;
 
 public partial class App : Application
 {
+    /// <summary>单实例互斥体（命名互斥体跨进程唯一）。</summary>
+    private Mutex? _singleInstanceMutex;
+
+    /// <summary>主窗口标题（用于定位已有实例窗口）。</summary>
+    private const string MainWindowTitle = "🎙 SoundMixer Pro";
+
     /// <summary>崩溃日志路径（运行时数据目录，不进 git）。</summary>
     private static string CrashLogPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SoundMixer", "crash.log");
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        base.OnStartup(e);
+
+        // ---------- 单实例 ----------
+        // 若已有实例正在运行：激活其主窗口并退出本实例，不创建第二个窗口进程。
+        bool createdNew;
+        _singleInstanceMutex = new Mutex(true, @"Local\SoundMixerPro_SingleInstance", out createdNew);
+        if (!createdNew)
+        {
+            ActivateExistingInstance();
+            Shutdown();
+            return;
+        }
+        // 实例退出时释放互斥体（进程结束也会自动释放，规范起见显式释放）
+        Exit += (s, a) => { try { _singleInstanceMutex?.ReleaseMutex(); } catch { } };
+
         // 最先挂接 UI 线程异常处理器，确保任何启动期异常都能捕获
         DispatcherUnhandledException += (s, args) =>
         {
@@ -40,8 +64,6 @@ public partial class App : Application
             WriteCrash("LANG-INIT", ex);
             try { LocalizationManager.Instance.SetLanguage("zh"); } catch { }
         }
-
-        base.OnStartup(e);
 
         bool startMinimized = false;
         foreach (var arg in e.Args)
@@ -74,6 +96,53 @@ public partial class App : Application
         try { return LocalizationManager.Instance; }
         catch { return null; }
     }
+
+    // ==================== 单实例：激活已有窗口 ====================
+
+    /// <summary>
+    /// 已有实例正在运行时调用：找到其主窗口，恢复显示并置前台，
+    /// 本（新）实例随即退出。
+    /// </summary>
+    private static void ActivateExistingInstance()
+    {
+        try
+        {
+            var hwnd = FindWindow(null, MainWindowTitle);
+            if (hwnd == IntPtr.Zero)
+            {
+                // 兜底：枚举本程序已有进程，取第一个有主窗口的句柄
+                var me = Process.GetCurrentProcess().ProcessName;
+                foreach (var p in Process.GetProcessesByName(me))
+                {
+                    if (p.Id == Environment.ProcessId) continue;
+                    if (p.MainWindowHandle != IntPtr.Zero) { hwnd = p.MainWindowHandle; break; }
+                }
+            }
+
+            if (hwnd == IntPtr.Zero) return;
+
+            // SW_RESTORE：若窗口最小化/隐藏（托盘）则恢复显示
+            ShowWindow(hwnd, 9);
+            SetForegroundWindow(hwnd);
+            // 置顶一下再取消，让窗口醒目闪烁一次
+            const uint SwpNoMoveNoSize = 0x0001 | 0x0002;
+            SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, SwpNoMoveNoSize); // HWND_TOPMOST
+            SetWindowPos(hwnd, new IntPtr(-2), 0, 0, 0, 0, SwpNoMoveNoSize); // HWND_NOTOPMOST
+        }
+        catch { }
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string? lpClassName, string lpWindowName);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
     /// <summary>
     /// 捕获所有线程的未处理异常写入 %AppData%/SoundMixer/crash.log，
