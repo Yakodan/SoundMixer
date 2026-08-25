@@ -38,10 +38,28 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,4" />
 
-            <!-- 进度条（Marquee 无限进度） -->
-            <ProgressBar Grid.Row="2" Height="4" VerticalAlignment="Center" IsIndeterminate="True"
-                         Foreground="#FF8B5CF6" Background="#332A2B3C"
-                         BorderThickness="0" />
+            <!-- 进度条（自定义动画条：原生 Marquee 在透明窗口下渲染不可靠，改为轨道+往复滑块的 Storyboard 动画） -->
+            <Grid Grid.Row="2" Height="6" VerticalAlignment="Center" Margin="0,12,0,0">
+                <Border Background="#FF2A2B3C" CornerRadius="3" />
+                <Rectangle x:Name="ProgressFill" Width="110" RadiusX="3" RadiusY="3"
+                           Fill="#FF34D399" HorizontalAlignment="Left">
+                    <Rectangle.RenderTransform>
+                        <TranslateTransform x:Name="ProgressTranslate" />
+                    </Rectangle.RenderTransform>
+                </Rectangle>
+                <Grid.Triggers>
+                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                        <BeginStoryboard>
+                            <Storyboard RepeatBehavior="Forever">
+                                <DoubleAnimation Storyboard.TargetName="ProgressTranslate"
+                                                 Storyboard.TargetProperty="X"
+                                                 From="-110" To="440" Duration="0:0:1.6"
+                                                 AutoReverse="True" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </Grid.Triggers>
+            </Grid>
 
             <!-- 加载详情（如已加载声音数） -->
             <TextBlock Grid.Row="3" x:Name="DetailsText" Text=""
