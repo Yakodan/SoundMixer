@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:SoundMixer.App.Views"
-        Title="Overlay"
+        xmlns:loc="clr-namespace:SoundMixer.App.Localization"
+        Title="{Binding [Overlay.Header], Source={x:Static loc:LocalizationManager.Instance}}"
         Width="240" Height="200"
         MinWidth="140" MinHeight="100"
         WindowStyle="None"
@@ -20,8 +21,7 @@
     </Window.Resources>
 
     <Border x:Name="OverlayRoot" Background="#CC1C1D2B" CornerRadius="12" Padding="8"
-            BorderBrush="#44FFFFFF" BorderThickness="1"
-            MouseEnter="OverlayRoot_MouseEnter" MouseLeave="OverlayRoot_MouseLeave">
+            BorderBrush="#44FFFFFF" BorderThickness="1">
 
         <Grid>
             <Grid.RowDefinitions>
@@ -36,13 +36,13 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="🎙 Оверлей" Foreground="#FFF1F1F7" FontSize="11" FontWeight="SemiBold"
+                <TextBlock Text="{Binding [Overlay.Header], Source={x:Static loc:LocalizationManager.Instance}}" Foreground="#FFF1F1F7" FontSize="11" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="2,0,0,0" />
                 <Button Grid.Column="1" x:Name="PinBtn" Click="PinBtn_Click" Cursor="Hand"
-                        Background="Transparent" BorderThickness="0" ToolTip="Закрепить поверх"
+                        Background="Transparent" BorderThickness="0" ToolTip="{Binding [Overlay.PinTooltip], Source={x:Static loc:LocalizationManager.Instance}}"
                         Width="20" Height="20" FontSize="13" Content="📌" />
                 <Button Grid.Column="2" Click="HideBtn_Click" Cursor="Hand"
-                        Background="Transparent" BorderThickness="0" ToolTip="Скрыть"
+                        Background="Transparent" BorderThickness="0" ToolTip="{Binding [Overlay.HideTooltip], Source={x:Static loc:LocalizationManager.Instance}}"
                         Width="20" Height="20" FontSize="14" Content="✕" Foreground="#FFEF4444" />
             </Grid>
 

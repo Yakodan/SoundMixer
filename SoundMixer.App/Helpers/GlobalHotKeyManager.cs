@@ -31,6 +31,8 @@ public class GlobalHotKeyManager : IDisposable
     private HwndSource? _source;
     private readonly Dictionary<int, Action> _hotKeyActions = new();
     private readonly Dictionary<string, int> _hotKeyIds = new();
+    /// <summary>反向表：组合键字符串 → 占用它的 clipId（用于应用内冲突检测）。</summary>
+    private readonly Dictionary<string, string> _hotKeyToClip = new();
     private int _nextId = 9000;
 
     public void Initialize(Window window)
@@ -42,12 +44,28 @@ public class GlobalHotKeyManager : IDisposable
         _source?.AddHook(HwndHook);
     }
 
+    /// <summary>注册失败原因分类。</summary>
+    public enum HotKeyConflictKind
+    {
+        None,          // 未冲突 / 注册成功
+        ParseFailed,   // 热键字符串无法解析
+        InAppConflicted, // 已被应用内其他片段占用
+        OsTaken        // 被系统或其他程序占用（RegisterHotKey 返回 false）
+    }
+
     /// <summary>
     /// Зарегистрировать горячую клавишу.
     /// hotKeyString формат: "Ctrl+Shift+F1", "Alt+Q", "F5" и т.д.
     /// </summary>
     public bool Register(string clipId, string hotKeyString, Action callback)
+        => TryRegister(clipId, hotKeyString, callback, out _);
+
+    /// <summary>
+    /// 注册热键并返回详细结果（区分「应用内冲突」与「系统/他程序占用」）。
+    /// </summary>
+    public bool TryRegister(string clipId, string hotKeyString, Action callback, out HotKeyConflictKind failureKind)
     {
+        failureKind = HotKeyConflictKind.None;
         if (_windowHandle == IntPtr.Zero) return false;
 
         // Сначала удаляем старую привязку если была
@@ -55,7 +73,19 @@ public class GlobalHotKeyManager : IDisposable
 
         // Парсим строку
         if (!TryParseHotKey(hotKeyString, out uint modifiers, out uint vk))
+        {
+            failureKind = HotKeyConflictKind.ParseFailed;
             return false;
+        }
+
+        // 应用内冲突检测：该组合是否已被其他片段占用
+        if (_hotKeyToClip.TryGetValue(hotKeyString, out string? owner) && owner != clipId)
+        {
+            failureKind = HotKeyConflictKind.InAppConflicted;
+            System.Diagnostics.Debug.WriteLine(
+                $"[HotKey] 应用内冲突: {hotKeyString} 已被 {owner} 占用");
+            return false;
+        }
 
         int id = _nextId++;
 
@@ -63,16 +93,47 @@ public class GlobalHotKeyManager : IDisposable
         {
             _hotKeyActions[id] = callback;
             _hotKeyIds[clipId] = id;
+            _hotKeyToClip[hotKeyString] = clipId;
 
             System.Diagnostics.Debug.WriteLine(
                 $"[HotKey] Зарегистрирован: {hotKeyString} (id={id}) для {clipId}");
             return true;
         }
 
+        failureKind = HotKeyConflictKind.OsTaken;
         System.Diagnostics.Debug.WriteLine(
-            $"[HotKey] Не удалось зарегистрировать: {hotKeyString}");
+            $"[HotKey] Не удалось зарегистрировать: {hotKeyString} (OS занял)");
         return false;
     }
+
+    /// <summary>
+    /// 查询某个组合键是否已被应用内占用（排除指定的 clipId）。
+    /// 返回占用它的片段 Id；未被占用则返回 null。
+    /// </summary>
+    public string? IsInAppTaken(string hotKeyString, string? excludeClipId)
+    {
+        if (string.IsNullOrWhiteSpace(hotKeyString)) return null;
+        if (_hotKeyToClip.TryGetValue(hotKeyString, out string? owner) && owner != excludeClipId)
+            return owner;
+        return null;
+    }
+
+    /// <summary>
+    /// 查询某个 clipId 当前已注册的组合键（用于展示/冲突定位）；未注册返回 null。
+    /// </summary>
+    public string? GetRegisteredHotKey(string clipId)
+    {
+        foreach (var kvp in _hotKeyToClip)
+        {
+            if (kvp.Value == clipId) return kvp.Key;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// 全部已注册的组合键（clipId → 组合键字符串）。用于启动时核对/冲突展示。
+    /// </summary>
+    public IReadOnlyDictionary<string, string> AllRegisteredHotKeys => _hotKeyToClip;
 
     /// <summary>
     /// Снять регистрацию горячей клавиши.
@@ -85,6 +146,10 @@ public class GlobalHotKeyManager : IDisposable
             _hotKeyActions.Remove(id);
             _hotKeyIds.Remove(clipId);
         }
+        // 同步清理反向表
+        var entry = _hotKeyToClip.FirstOrDefault(kv => kv.Value == clipId);
+        if (!string.IsNullOrEmpty(entry.Key))
+            _hotKeyToClip.Remove(entry.Key);
     }
 
     /// <summary>
@@ -98,6 +163,7 @@ public class GlobalHotKeyManager : IDisposable
         }
         _hotKeyActions.Clear();
         _hotKeyIds.Clear();
+        _hotKeyToClip.Clear();
     }
 
     private IntPtr HwndHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)

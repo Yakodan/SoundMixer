@@ -12,24 +12,22 @@
 		<RootNamespace>SoundMixer.App</RootNamespace>
 		<Product>SoundMixer Pro</Product>
 		<Company>SoundMixer</Company>
-		<Authors>SoundMixer</Authors>
+		<Authors>Yakodan; D BOY</Authors>
 		<Description>Virtual microphone mixer with soundboard</Description>
-		<Copyright>Copyright © 2024</Copyright>
+		<Copyright>Copyright © 2024-2026 Yakodan &amp; D BOY</Copyright>
 
 		<!-- Версия -->
-		<Version>1.0.0</Version>
-		<AssemblyVersion>1.0.0.0</AssemblyVersion>
-		<FileVersion>1.0.0.0</FileVersion>
+		<Version>1.0.9</Version>
+		<AssemblyVersion>1.0.9</AssemblyVersion>
+		<FileVersion>1.0.9</FileVersion>
 
 		<!-- Иконка -->
 		<ApplicationIcon>Resources\Icons\app.ico</ApplicationIcon>
 
-		<!-- Публикация как один файл -->
-		<PublishSingleFile>true</PublishSingleFile>
-		<SelfContained>true</SelfContained>
+		<!-- Публикация: 框架依赖小包（2026-08 起一律打小包，不带 .NET 运行时） -->
+		<SelfContained>false</SelfContained>
 		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
 		<PublishTrimmed>false</PublishTrimmed>
-		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 
 		<!-- Убираем консольное окно -->
 		<DisableWinExeOutputInference>false</DisableWinExeOutputInference>
