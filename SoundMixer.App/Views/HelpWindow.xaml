@@ -46,6 +46,7 @@
                             <Setter Property="Margin" Value="0,2" />
                             <Setter Property="FontSize" Value="13" />
                             <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
