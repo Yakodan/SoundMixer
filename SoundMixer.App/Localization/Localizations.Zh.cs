@@ -21,6 +21,10 @@ internal static partial class Localizations
         d["App.CloseBehavior.Tray"] = "隐藏到系统托盘";
         d["App.CloseBehavior.Exit"] = "直接退出";
         d["HotKey.CardConflicted"] = "快捷键已占用";
+        d["InputDlg.Title"] = "输入";
+        d["InputDlg.OK"] = "确定";
+        d["InputDlg.VolumeLimitPrompt"] = "请输入音量上限百分比（5% ~ 500%）：";
+        d["InputDlg.VolumeLimitHint"] = "输入 5 到 500 之间的数值，如 250 表示 250%。";
 
         // ============ 关于窗口 ============
         d["About.Title"] = "关于 SoundMixer Pro";
@@ -149,6 +153,7 @@ internal static partial class Localizations
         d["ClipSettings.Name"] = "名称: ";
         d["ClipSettings.Volume"] = "音量: ";
         d["ClipSettings.VolumeLimit"] = "音量上限:";
+        d["ClipSettings.VolumeLimitCustom"] = "自定义…";
         d["ClipSettings.Loop"] = "循环播放";
         d["ClipSettings.Hotkey"] = "热键: ";
         d["ClipSettings.HotkeyTooltip"] = "点击后按下组合键";

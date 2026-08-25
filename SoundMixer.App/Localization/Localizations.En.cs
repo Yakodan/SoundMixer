@@ -21,6 +21,10 @@ internal static partial class Localizations
         d["App.CloseBehavior.Tray"] = "Hide to system tray";
         d["App.CloseBehavior.Exit"] = "Exit immediately";
         d["HotKey.CardConflicted"] = "Hotkey taken";
+        d["InputDlg.Title"] = "Input";
+        d["InputDlg.OK"] = "OK";
+        d["InputDlg.VolumeLimitPrompt"] = "Enter the volume limit in percent (5% – 500%):";
+        d["InputDlg.VolumeLimitHint"] = "Enter a number between 5 and 500, e.g. 250 for 250%.";
 
         // ============ About window ============
         d["About.Title"] = "About SoundMixer Pro";
@@ -149,6 +153,7 @@ internal static partial class Localizations
         d["ClipSettings.Name"] = "Name: ";
         d["ClipSettings.Volume"] = "Volume: ";
         d["ClipSettings.VolumeLimit"] = "Volume limit:";
+        d["ClipSettings.VolumeLimitCustom"] = "Custom…";
         d["ClipSettings.Loop"] = "Loop";
         d["ClipSettings.Hotkey"] = "Hotkey: ";
         d["ClipSettings.HotkeyTooltip"] = "Click and press a combination";

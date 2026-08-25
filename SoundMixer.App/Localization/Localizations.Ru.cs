@@ -21,6 +21,10 @@ internal static partial class Localizations
         d["App.CloseBehavior.Tray"] = "Скрывать в трей";
         d["App.CloseBehavior.Exit"] = "Выходить сразу";
         d["HotKey.CardConflicted"] = "Клавиша занята";
+        d["InputDlg.Title"] = "Ввод";
+        d["InputDlg.OK"] = "ОК";
+        d["InputDlg.VolumeLimitPrompt"] = "Введите лимит громкости в процентах (5% – 500%):";
+        d["InputDlg.VolumeLimitHint"] = "Введите число от 5 до 500, например 250 для 250%.";
 
         // ============ Окно «О программе» ============
         d["About.Title"] = "О SoundMixer Pro";
@@ -149,6 +153,7 @@ internal static partial class Localizations
         d["ClipSettings.Name"] = "Название:";
         d["ClipSettings.Volume"] = "Громкость:";
         d["ClipSettings.VolumeLimit"] = "Лимит громкости:";
+        d["ClipSettings.VolumeLimitCustom"] = "Свой…";
         d["ClipSettings.Loop"] = "Зацикливать";
         d["ClipSettings.Hotkey"] = "Горячая клавиша:";
         d["ClipSettings.HotkeyTooltip"] = "Кликните и нажмите комбинацию";
