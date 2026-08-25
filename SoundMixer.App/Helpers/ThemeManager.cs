@@ -7,15 +7,9 @@ public static class ThemeManager
     public static readonly string[] AvailableThemes = new[]
     {
         "DarkPurple",
-        "DarkBlue",
-        "DarkGreen",
-        "DarkRed",
         "DarkSlate",
         "LightClean",
-        "LightWarm",
-        "LightRose",
-        "LightMint",
-        "LightCloud"
+        "LightWarm"
     };
 
     public static string CurrentTheme { get; private set; } = "DarkPurple";

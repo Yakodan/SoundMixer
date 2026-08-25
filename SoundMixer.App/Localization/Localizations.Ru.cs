@@ -19,17 +19,20 @@ internal static partial class Localizations
         d["App.Lang"] = "Язык: ";
         d["App.ErrorTitle"] = "Ошибка SoundMixer Pro";
 
+        // ============ Окно «О программе» ============
+        d["About.Title"] = "О SoundMixer Pro";
+        d["About.Description"] = "Бесплатный виртуальный микрофонный микшер со встроенным саундбордом для Windows. На основе открытого проекта Yakodan, поддерживается D BOY.";
+        d["About.Author"] = "Мейнтейнер";
+        d["About.BasedOn"] = "На основе";
+        d["About.Repository"] = "Репозиторий";
+        d["About.License"] = "Лицензия";
+        d["About.Ok"] = "OK";
+
         // ============ Имена тем ============
         d["Theme.Name.DarkPurple"] = "Тёмная · Фиолетовая";
-        d["Theme.Name.DarkBlue"] = "Тёмная · Синяя";
-        d["Theme.Name.DarkGreen"] = "Тёмная · Зелёная";
-        d["Theme.Name.DarkRed"] = "Тёмная · Бордовая";
         d["Theme.Name.DarkSlate"] = "Тёмная · Графит";
         d["Theme.Name.LightClean"] = "Светлая · Минимал";
         d["Theme.Name.LightWarm"] = "Светлая · Песочная";
-        d["Theme.Name.LightRose"] = "Светлая · Розовая";
-        d["Theme.Name.LightMint"] = "Светлая · Мятная";
-        d["Theme.Name.LightCloud"] = "Светлая · Облачная";
 
         // ============ 主窗口 ============
         d["Main.Overlay"] = "🖥 Оверлей";
@@ -38,6 +41,7 @@ internal static partial class Localizations
         d["Main.ThemeLabel"] = "Тема:";
         d["Main.RefreshTooltip"] = "Обновить список устройств";
         d["Main.SaveTooltip"] = "Сохранить настройки";
+        d["Main.AboutTooltip"] = "О программе";
         d["Main.Tab.Mixer"] = "🔊 Микшер";
         d["Main.Tab.Effects"] = "🎚 Эффекты";
         d["Main.Section.Devices"] = "Устройства";

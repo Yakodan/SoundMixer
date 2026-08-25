@@ -19,17 +19,20 @@ internal static partial class Localizations
         d["App.Lang"] = "语言: ";
         d["App.ErrorTitle"] = "SoundMixer Pro 错误";
 
+        // ============ 关于窗口 ============
+        d["About.Title"] = "关于 SoundMixer Pro";
+        d["About.Description"] = "免费的 Windows 虚拟麦克风混音器，内置音效板。基于 Yakodan 的开源项目开发，由 D BOY 维护。";
+        d["About.Author"] = "维护者";
+        d["About.BasedOn"] = "基于";
+        d["About.Repository"] = "代码仓库";
+        d["About.License"] = "许可证";
+        d["About.Ok"] = "确定";
+
         // ============ 主题名 ============
         d["Theme.Name.DarkPurple"] = "深色 · 紫色";
-        d["Theme.Name.DarkBlue"] = "深色 · 蓝色";
-        d["Theme.Name.DarkGreen"] = "深色 · 绿色";
-        d["Theme.Name.DarkRed"] = "深色 · 酒红";
         d["Theme.Name.DarkSlate"] = "深色 · 石墨";
         d["Theme.Name.LightClean"] = "浅色 · 极简";
         d["Theme.Name.LightWarm"] = "浅色 · 沙色";
-        d["Theme.Name.LightRose"] = "浅色 · 玫瑰";
-        d["Theme.Name.LightMint"] = "浅色 · 薄荷";
-        d["Theme.Name.LightCloud"] = "浅色 · 云端";
 
         // ============ 主窗口 ============
         d["Main.Overlay"] = "🖥 悬浮窗";
@@ -38,6 +41,7 @@ internal static partial class Localizations
         d["Main.ThemeLabel"] = "主题: ";
         d["Main.RefreshTooltip"] = "刷新设备列表";
         d["Main.SaveTooltip"] = "保存设置";
+        d["Main.AboutTooltip"] = "关于";
         d["Main.Tab.Mixer"] = "🔊 混音器";
         d["Main.Tab.Effects"] = "🎚 效果";
         d["Main.Section.Devices"] = "设备";

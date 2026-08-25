@@ -19,17 +19,20 @@ internal static partial class Localizations
         d["App.Lang"] = "Language: ";
         d["App.ErrorTitle"] = "SoundMixer Pro Error";
 
+        // ============ About window ============
+        d["About.Title"] = "About SoundMixer Pro";
+        d["About.Description"] = "A free virtual microphone mixer with a built-in soundboard for Windows. Based on the open-source project by Yakodan, maintained by D BOY.";
+        d["About.Author"] = "Maintainer";
+        d["About.BasedOn"] = "Based on";
+        d["About.Repository"] = "Repository";
+        d["About.License"] = "License";
+        d["About.Ok"] = "OK";
+
         // ============ Theme names ============
         d["Theme.Name.DarkPurple"] = "Dark · Purple";
-        d["Theme.Name.DarkBlue"] = "Dark · Blue";
-        d["Theme.Name.DarkGreen"] = "Dark · Green";
-        d["Theme.Name.DarkRed"] = "Dark · Maroon";
         d["Theme.Name.DarkSlate"] = "Dark · Graphite";
         d["Theme.Name.LightClean"] = "Light · Clean";
         d["Theme.Name.LightWarm"] = "Light · Sand";
-        d["Theme.Name.LightRose"] = "Light · Rose";
-        d["Theme.Name.LightMint"] = "Light · Mint";
-        d["Theme.Name.LightCloud"] = "Light · Cloud";
 
         // ============ 主窗口 ============
         d["Main.Overlay"] = "🖥 Overlay";
@@ -38,6 +41,7 @@ internal static partial class Localizations
         d["Main.ThemeLabel"] = "Theme: ";
         d["Main.RefreshTooltip"] = "Refresh device list";
         d["Main.SaveTooltip"] = "Save settings";
+        d["Main.AboutTooltip"] = "About";
         d["Main.Tab.Mixer"] = "🔊 Mixer";
         d["Main.Tab.Effects"] = "🎚 Effects";
         d["Main.Section.Devices"] = "Devices";
