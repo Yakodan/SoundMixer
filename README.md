@@ -8,6 +8,8 @@ It captures your real microphone, lets you apply audio effects (EQ, noise gate, 
 
 Think of it as a free alternative to Soundpad.
 
+> **Based on** the open-source project [Yakodan/SoundMixer](https://github.com/Yakodan/SoundMixer). Forked and developed further by **D BOY**.
+
 ---
 
 ## Features
@@ -180,6 +182,8 @@ MIT — see [LICENSE](LICENSE).
 它采集你的真实麦克风声音，实时应用音频效果（均衡器、噪声门、压缩器），并混入音效片段，最终通过虚拟声卡输出。你在 Discord、Zoom、Teams 中的聊天对象可以同时听到你的声音和播放的音效。
 
 可以把它理解为 Soundpad 的免费替代品。
+
+> **基于**开源项目 [Yakodan/SoundMixer](https://github.com/Yakodan/SoundMixer) 进行开发，由 **D BOY** fork 并继续维护。
 
 ---
 
