@@ -12,9 +12,9 @@
 		<RootNamespace>SoundMixer.App</RootNamespace>
 		<Product>SoundMixer Pro</Product>
 		<Company>SoundMixer</Company>
-		<Authors>SoundMixer</Authors>
+		<Authors>Yakodan; D BOY</Authors>
 		<Description>Virtual microphone mixer with soundboard</Description>
-		<Copyright>Copyright © 2024</Copyright>
+		<Copyright>Copyright © 2024-2026 Yakodan &amp; D BOY</Copyright>
 
 		<!-- Версия -->
 		<Version>1.0.1</Version>
