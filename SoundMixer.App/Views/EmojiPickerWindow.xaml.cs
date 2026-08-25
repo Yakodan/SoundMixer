@@ -4,13 +4,14 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using SoundMixer.App.Localization;
 
 namespace SoundMixer.App.Views;
 
 public partial class EmojiPickerWindow : Window
 {
     public string? SelectedEmoji { get; private set; }
-    private string _currentCategory = "Все";
+    private string _currentCategory = "All";
     private readonly Dictionary<string, string[]> _categories;
     private readonly Dictionary<string, string> _emojiNames;
 
@@ -20,16 +21,17 @@ public partial class EmojiPickerWindow : Window
         _emojiNames = BuildEmojiNames();
         InitializeComponent();
         BuildCategoryButtons();
-        ShowCategory("Звуки");
+        ShowCategory("Sounds");
     }
 
     private void BuildCategoryButtons()
     {
+        var loc = LocalizationManager.Instance;
         foreach (var category in _categories.Keys)
         {
             var btn = new Button
             {
-                Content = category,
+                Content = loc["Emoji.Cat." + category],
                 Padding = new Thickness(12, 6, 12, 6),
                 Margin = new Thickness(2),
                 Background = (SolidColorBrush)FindResource("ToolButtonBackground"),
@@ -49,7 +51,7 @@ public partial class EmojiPickerWindow : Window
         _currentCategory = category;
         EmojiGrid.Items.Clear();
 
-        string[] emojis = category == "Все"
+        string[] emojis = category == "All"
             ? _categories.Values.SelectMany(v => v).Distinct().ToArray()
             : _categories.TryGetValue(category, out var c) ? c : Array.Empty<string>();
 
@@ -108,12 +110,12 @@ public partial class EmojiPickerWindow : Window
     {
         return new Dictionary<string, string[]>
         {
-            ["Звуки"] = new[] { "🔊", "🔉", "🔈", "🔇", "📢", "📣", "🔔", "🔕", "🎵", "🎶", "🎼", "🎧", "🎤", "🎙️", "🎺", "🎸", "🎹", "🥁", "🎷", "🎻", "🪗", "🪘", "📻" },
-            ["Люди"] = new[] { "😀", "😂", "🤣", "😊", "😎", "🤔", "😱", "😡", "🥺", "😭", "🤯", "🥳", "😴", "🤢", "🤮", "💀", "👻", "🤡", "👽", "🤖", "💩", "👋", "👍", "👎", "👏", "🙌", "🤝", "🙏", "💪", "🦾", "🖕", "✌️" },
-            ["Животные"] = new[] { "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧", "🐦", "🦆", "🦅", "🦉", "🐺", "🐗", "🐴", "🦄", "🐝", "🐛", "🦋", "🐌", "🐙", "🦑", "🐠" },
-            ["Предметы"] = new[] { "💣", "🔫", "💰", "💎", "🏆", "🎯", "🎲", "🎮", "🕹️", "🎰", "🚗", "🚀", "✈️", "🛸", "⚡", "🔥", "💥", "💫", "⭐", "🌟", "✨", "🎆", "🎇", "🎉", "🎊", "🎈", "🎁", "🏅", "🥇", "🥈", "🥉", "⚽" },
-            ["Еда"] = new[] { "🍎", "🍕", "🍔", "🌭", "🍟", "🌮", "🍿", "🍩", "🍪", "🎂", "🍰", "🍫", "🍬", "🍭", "🍺", "🍻", "🥂", "🍷", "☕", "🧃", "🥤", "🧁", "🍣", "🍜" },
-            ["Символы"] = new[] { "❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "💔", "❣️", "💕", "💗", "💖", "💘", "💝", "💟", "☮️", "✝️", "☪️", "♾️", "💲", "⚠️", "🚫", "❌", "✅", "❓", "❗", "💯", "🔴", "🟢", "🔵", "🟡" },
+            ["Sounds"] = new[] { "🔊", "🔉", "🔈", "🔇", "📢", "📣", "🔔", "🔕", "🎵", "🎶", "🎼", "🎧", "🎤", "🎙️", "🎺", "🎸", "🎹", "🥁", "🎷", "🎻", "🪗", "🪘", "📻" },
+            ["People"] = new[] { "😀", "😂", "🤣", "😊", "😎", "🤔", "😱", "😡", "🥺", "😭", "🤯", "🥳", "😴", "🤢", "🤮", "💀", "👻", "🤡", "👽", "🤖", "💩", "👋", "👍", "👎", "👏", "🙌", "🤝", "🙏", "💪", "🦾", "🖕", "✌️" },
+            ["Animals"] = new[] { "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧", "🐦", "🦆", "🦅", "🦉", "🐺", "🐗", "🐴", "🦄", "🐝", "🐛", "🦋", "🐌", "🐙", "🦑", "🐠" },
+            ["Objects"] = new[] { "💣", "🔫", "💰", "💎", "🏆", "🎯", "🎲", "🎮", "🕹️", "🎰", "🚗", "🚀", "✈️", "🛸", "⚡", "🔥", "💥", "💫", "⭐", "🌟", "✨", "🎆", "🎇", "🎉", "🎊", "🎈", "🎁", "🏅", "🥇", "🥈", "🥉", "⚽" },
+            ["Food"] = new[] { "🍎", "🍕", "🍔", "🌭", "🍟", "🌮", "🍿", "🍩", "🍪", "🎂", "🍰", "🍫", "🍬", "🍭", "🍺", "🍻", "🥂", "🍷", "☕", "🧃", "🥤", "🧁", "🍣", "🍜" },
+            ["Symbols"] = new[] { "❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "💔", "❣️", "💕", "💗", "💖", "💘", "💝", "💟", "☮️", "✝️", "☪️", "♾️", "💲", "⚠️", "🚫", "❌", "✅", "❓", "❗", "💯", "🔴", "🟢", "🔵", "🟡" },
         };
     }
 

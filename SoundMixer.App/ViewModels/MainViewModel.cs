@@ -9,6 +9,7 @@ using SoundMixer.Core.Audio;
 using SoundMixer.Core.Models;
 using SoundMixer.Core.Soundboard;
 using SoundMixer.App.Helpers;
+using SoundMixer.App.Localization;
 
 namespace SoundMixer.App.ViewModels;
 
@@ -73,11 +74,58 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool MonitorSoundboard { get => _engine.Settings.MonitorSoundboard; set { _engine.Settings.MonitorSoundboard = value; _engine.UpdateRuntimeParams(); OnPropertyChanged(); } }
 
     private bool _isRunning;
-    public bool IsRunning { get => _isRunning; set { _isRunning = value; OnPropertyChanged(); OnPropertyChanged(nameof(StartStopButtonText)); } }
-    public string StartStopButtonText => IsRunning ? "⏹ Остановить" : "▶ Запустить";
+    public bool IsRunning { get => _isRunning; set { _isRunning = value; OnPropertyChanged(); OnPropertyChanged(nameof(StartStopButtonText)); OnPropertyChanged(nameof(EngineStateText)); } }
+    public string StartStopButtonText => IsRunning
+        ? LocalizationManager.Instance["Main.StartStopStop"]
+        : LocalizationManager.Instance["Main.StartStopStart"];
 
-    private string _statusMessage = "Готово к работе";
-    public string StatusMessage { get => _statusMessage; set { _statusMessage = value; OnPropertyChanged(); } }
+    /// <summary>状态栏「引擎: 开/关」。</summary>
+    public string EngineStateText => IsRunning
+        ? LocalizationManager.Instance["Common.On"]
+        : LocalizationManager.Instance["Common.Off"];
+
+    private enum StatusKind
+    {
+        Ready, Error, Warning, Running, Stopped,
+        Added, AddError, Exported, VoiceEffect, Saved,
+        OverlayShown, TrimApplied, EngineHotkey, StopAllHotkey
+    }
+
+    private string _statusKey = "Msg.Ready";
+    private object[]? _statusArgs;
+
+    public string StatusMessage => LocalizationManager.Instance.Format(_statusKey, _statusArgs ?? Array.Empty<object>());
+
+    private void SetStatus(StatusKind kind, params object[] args)
+    {
+        _statusKey = kind switch
+        {
+            StatusKind.Error => "Msg.Error",
+            StatusKind.Warning => "Msg.Warning",
+            StatusKind.Running => "Msg.EngineRunning",
+            StatusKind.Stopped => "Msg.EngineStopped",
+            StatusKind.Added => "Msg.Added",
+            StatusKind.AddError => "Msg.AddError",
+            StatusKind.Exported => "Msg.Exported",
+            StatusKind.VoiceEffect => "Msg.VoiceEffect",
+            StatusKind.Saved => "Msg.Saved",
+            StatusKind.OverlayShown => "Msg.OverlayShown",
+            StatusKind.TrimApplied => "Msg.TrimApplied",
+            StatusKind.EngineHotkey => "Msg.EngineHotkey",
+            StatusKind.StopAllHotkey => "Msg.StopAllHotkey",
+            _ => "Msg.Ready"
+        };
+        _statusArgs = args;
+        OnPropertyChanged(nameof(StatusMessage));
+    }
+
+    /// <summary>供 code-behind 按任意键设置状态栏消息（实时本地化）。</summary>
+    public void ShowStatus(string key, params object[] args)
+    {
+        _statusKey = key;
+        _statusArgs = args;
+        OnPropertyChanged(nameof(StatusMessage));
+    }
 
     public string StorageSize => SoundClipStorage.FormatSize(SoundClipStorage.GetTotalSize());
 
@@ -88,6 +136,9 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool CompressorEnabled { get => _engine.Compressor.IsEnabled; set { _engine.Compressor.IsEnabled = value; _engine.Settings.CompressorEnabled = value; OnPropertyChanged(); } }
     public float CompressorThreshold { get => _engine.Compressor.ThresholdDb; set { _engine.Compressor.ThresholdDb = value; _engine.Settings.CompressorThreshold = value; OnPropertyChanged(); } }
     public float CompressorRatio { get => _engine.Compressor.Ratio; set { _engine.Compressor.Ratio = value; _engine.Settings.CompressorRatio = value; OnPropertyChanged(); } }
+
+    public bool GainEnabled { get => _engine.Gain.IsEnabled; set { _engine.Gain.IsEnabled = value; _engine.Settings.GainEnabled = value; OnPropertyChanged(); } }
+    public float GainDb { get => _engine.Gain.GainDb; set { _engine.Gain.GainDb = value; _engine.Settings.GainDb = value; OnPropertyChanged(); } }
 
     public int VoiceEffectType
     {
@@ -104,6 +155,48 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
         get => _selectedTheme;
         set { _selectedTheme = value; ThemeManager.ApplyTheme(value); _engine.Settings.Theme = value; OnPropertyChanged(); }
     }
+
+    // ---------- 关闭行为 ----------
+    /// <summary>关闭行为选项（Key=存储值 "tray"/"exit"，Value=本地化显示名）。getter 每次重建以跟随语言切换。</summary>
+    public List<KeyValuePair<string, string>> CloseBehaviorOptions => new()
+    {
+        new("tray", LocalizationManager.Instance["App.CloseBehavior.Tray"]),
+        new("exit", LocalizationManager.Instance["App.CloseBehavior.Exit"]),
+    };
+
+    private string _closeBehavior = "tray";
+    /// <summary>点击关闭按钮的行为："tray"=隐藏到托盘，"exit"=直接退出。默认 tray。</summary>
+    public string CloseBehavior
+    {
+        get => _closeBehavior;
+        set
+        {
+            if (_closeBehavior == value) return;
+            _closeBehavior = value;
+            _engine.Settings.CloseBehavior = value;
+            OnPropertyChanged();
+        }
+    }
+
+    // ---------- 语言 ----------
+    /// <summary>界面可选语言（显示名由 ComboBox ItemTemplate 本地化）。</summary>
+    public IReadOnlyList<System.Globalization.CultureInfo> AvailableLanguages => LocalizationManager.Instance.AvailableCultures;
+
+    private string _selectedLanguage;
+    public string SelectedLanguage
+    {
+        get => _selectedLanguage;
+        set
+        {
+            if (_selectedLanguage == value) return;
+            _selectedLanguage = value;
+            LanguageStore.Save(value);
+            LocalizationManager.Instance.SetLanguage(value);
+            OnPropertyChanged();
+        }
+    }
+
+    public string CurrentLanguageName => LocalizationManager.Instance.CurrentCulture.NativeName;
 
     public ICommand StartStopCommand { get; }
     public ICommand AddSoundClipCommand { get; }
@@ -124,11 +217,26 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
         _dispatcher = Dispatcher.CurrentDispatcher;
         _engine = new AudioEngine();
 
+        _selectedLanguage = LanguageStore.Load();
+        LocalizationManager.Instance.SetLanguage(_selectedLanguage);
+        // 语言切换后刷新状态栏（StatusMessage/StartStopButtonText 为实时本地化）
+        LocalizationManager.Instance.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == "Item[]")
+            {
+                OnPropertyChanged(nameof(StatusMessage));
+                OnPropertyChanged(nameof(StartStopButtonText));
+                OnPropertyChanged(nameof(EngineStateText));
+                OnPropertyChanged(nameof(CurrentLanguageName));
+                OnPropertyChanged(nameof(CloseBehaviorOptions));
+            }
+        }; // вкл
+
         _engine.InputLevelChanged += (s, level) => _dispatcher.BeginInvoke(() => InputLevel = level);
         _engine.OutputLevelChanged += (s, level) => _dispatcher.BeginInvoke(() => OutputLevel = level);
-        _engine.ErrorOccurred += (s, msg) => _dispatcher.BeginInvoke(() => StatusMessage = $"Ошибка: {msg}");
-        _engine.ClipLoadErrorOccurred += (s, msg) => _dispatcher.BeginInvoke(() => StatusMessage = $"Предупреждение: {msg}");
-        _engine.RunningStateChanged += (s, running) => _dispatcher.BeginInvoke(() => { IsRunning = running; StatusMessage = running ? "Движок запущен" : "Движок остановлен"; });
+        _engine.ErrorOccurred += (s, msg) => _dispatcher.BeginInvoke(() => SetStatus(StatusKind.Error, msg));
+        _engine.ClipLoadErrorOccurred += (s, msg) => _dispatcher.BeginInvoke(() => SetStatus(StatusKind.Warning, msg));
+        _engine.RunningStateChanged += (s, running) => _dispatcher.BeginInvoke(() => { IsRunning = running; SetStatus(running ? StatusKind.Running : StatusKind.Stopped); });
         _engine.SoundboardReinitialized += (s, e) => _dispatcher.BeginInvoke(() => ReloadSoundClipsList());
 
         StartStopCommand = new RelayCommand(ToggleStartStop);
@@ -150,6 +258,7 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
 
         _selectedTheme = _engine.Settings.Theme;
         ThemeManager.ApplyTheme(_selectedTheme);
+        _closeBehavior = _engine.Settings.CloseBehavior;
 
         _uiTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         _uiTimer.Tick += (s, e) => UpdateUI();
@@ -252,10 +361,11 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void AddSoundClip()
     {
+        var loc = LocalizationManager.Instance;
         var dialog = new OpenFileDialog
         {
-            Title = "Выберите аудиофайлы",
-            Filter = "Аудио|*.wav;*.mp3;*.ogg;*.flac;*.wma;*.aac|Все файлы|*.*",
+            Title = loc["Dlg.AddTitle"],
+            Filter = loc["Dlg.AudioFilter"],
             Multiselect = true
         };
 
@@ -271,11 +381,11 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
 
                     // Сохраняем СРАЗУ
                     _engine.SaveSettings();
-                    StatusMessage = $"Добавлено: {clip.Info.EffectiveName}";
+                    SetStatus(StatusKind.Added, clip.Info.EffectiveName);
                 }
                 catch (Exception ex)
                 {
-                    StatusMessage = $"Ошибка — {Path.GetFileName(file)}: {ex.Message}";
+                    SetStatus(StatusKind.AddError, Path.GetFileName(file), ex.Message);
                 }
             }
         }
@@ -296,11 +406,12 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
         if (clipId == null) return;
         var vm = SoundClips.FirstOrDefault(c => c.Id == clipId);
         if (vm == null) return;
-        var dialog = new SaveFileDialog { FileName = vm.EffectiveName, Filter = "Все файлы|*.*", DefaultExt = Path.GetExtension(vm.Clip.Info.FilePath) };
+        var loc = LocalizationManager.Instance;
+        var dialog = new SaveFileDialog { FileName = vm.EffectiveName, Filter = loc["Dlg.AllFiles"], DefaultExt = Path.GetExtension(vm.Clip.Info.FilePath) };
         if (dialog.ShowDialog() == true)
         {
-            try { _engine.Soundboard.ExportClip(clipId, dialog.FileName); StatusMessage = $"Экспортировано: {vm.EffectiveName}"; }
-            catch (Exception ex) { StatusMessage = $"Ошибка: {ex.Message}"; }
+            try { _engine.Soundboard.ExportClip(clipId, dialog.FileName); SetStatus(StatusKind.Exported, vm.EffectiveName); }
+            catch (Exception ex) { SetStatus(StatusKind.Error, ex.Message); }
         }
     }
 
@@ -325,28 +436,13 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
         if (int.TryParse(effectStr, out int effect))
         {
             VoiceEffectType = effect;
-            string name = effect switch
-            {
-                0 => "выключен",
-                1 => "писклявый",
-                2 => "бас",
-                3 => "робот",
-                4 => "эхо",
-                5 => "космос",
-                6 => "телефон",
-                7 => "тремоло",
-                8 => "под водой",
-                9 => "мегафон",
-                10 => "вибрато",
-                11 => "демон",
-                _ => "?"
-            };
-            StatusMessage = $"Эффект голоса: {name}";
+            string name = LocalizationManager.Instance["Fx.Name." + effect];
+            SetStatus(StatusKind.VoiceEffect, name);
         }
     }
     private void StopClip(string? clipId) { if (clipId != null) _engine.Soundboard.StopClip(clipId); }
     private void StopAllClips() { _engine.Soundboard.StopAll(); }
-    private void SaveSettings() { _engine.SaveSettings(); StatusMessage = "Настройки сохранены"; }
+    private void SaveSettings() { _engine.SaveSettings(); SetStatus(StatusKind.Saved); }
 
     private void UpdateUI()
     {

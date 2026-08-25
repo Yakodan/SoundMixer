@@ -1,12 +1,16 @@
 using Hardcodet.Wpf.TaskbarNotification;
 using Microsoft.Win32;
 using SoundMixer.App.Helpers;
+using SoundMixer.App.Localization;
 using SoundMixer.App.ViewModels;
 using SoundMixer.App.Views;
 using SoundMixer.Core.Audio;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace SoundMixer.App;
 
@@ -29,7 +33,6 @@ public partial class MainWindow : Window
         _viewModel.TrimClipRequested += OnTrimClipRequested;
 
         Loaded += OnWindowLoaded;
-        StateChanged += OnStateChanged;
         Closing += OnWindowClosing;
     }
 
@@ -38,7 +41,7 @@ public partial class MainWindow : Window
         if (sender is not FrameworkElement el) return;
         if (el.Tag is not SoundClipViewModel clipVm) return;
 
-        var settingsWin = new ClipSettingsWindow(clipVm) { Owner = this };
+        var settingsWin = new ClipSettingsWindow(clipVm, _hotKeyManager, ResolveClipName) { Owner = this };
         if (settingsWin.ShowDialog() == true)
         {
             if (settingsWin.WasDeleted)
@@ -54,11 +57,21 @@ public partial class MainWindow : Window
                 if (!string.IsNullOrEmpty(clipVm.HotKeyRaw))
                 {
                     var clipId = clipVm.Id;
-                    _hotKeyManager.Register(clipId, clipVm.HotKeyRaw, () =>
+                    var ok = _hotKeyManager.TryRegister(clipId, clipVm.HotKeyRaw, () =>
                     {
                         Dispatcher.BeginInvoke(() => _viewModel.Engine.Soundboard.ToggleClip(clipId));
-                    });
+                    }, out var failureKind);
+                    clipVm.HotKeyConflict = !ok;
+                    if (!ok && failureKind == GlobalHotKeyManager.HotKeyConflictKind.OsTaken)
+                    {
+                        ShowHotKeyRegistrationFailures(new[] { LocalizationManager.Instance.Format("HotKey.OsTaken", clipVm.HotKeyRaw) });
+                    }
                 }
+                else
+                {
+                    clipVm.HotKeyConflict = false;
+                }
+                clipVm.RefreshHotKeyTag();
 
                 _viewModel.ForceSave();
             }
@@ -85,6 +98,12 @@ public partial class MainWindow : Window
         help.ShowDialog();
     }
 
+    private void ShowAbout_Click(object sender, RoutedEventArgs e)
+    {
+        var about = new AboutWindow { Owner = this };
+        about.ShowDialog();
+    }
+
     private void ToggleOverlay()
     {
         if (_overlayWindow == null || !_overlayWindow.IsVisible)
@@ -104,7 +123,7 @@ public partial class MainWindow : Window
             _overlayWindow.Top = screen.Bottom - _overlayWindow.Height - 20;
         }
         _overlayWindow.Show();
-        _viewModel.StatusMessage = "Оверлей показан";
+        _viewModel.ShowStatus("Msg.OverlayShown");
     }
 
     // ==================== DRAG & DROP с превью ====================
@@ -287,7 +306,7 @@ public partial class MainWindow : Window
             clipVm.Clip.SetTrim(editor.ResultTrimStart, editor.ResultTrimEnd);
             clipVm.RefreshTrimInfo();
             _viewModel.ForceSave();
-            _viewModel.StatusMessage = $"Обрезка применена: {clipVm.EffectiveName}";
+            _viewModel.ShowStatus("Msg.TrimApplied", clipVm.EffectiveName);
         }
     }
 
@@ -296,37 +315,97 @@ public partial class MainWindow : Window
         _hotKeyManager.Initialize(this);
         RegisterAllHotKeys();
         InitializeTrayIcon();
+
+        // 挂接主窗口消息钩子：处理新实例发来的「显示窗口」自定义消息
+        // （避免跨进程 ShowWindow 恢复隐藏窗口导致渲染未恢复 → 黑窗）
+        var helper = new WindowInteropHelper(this);
+        _windowSource = HwndSource.FromHwnd(helper.Handle);
+        _windowSource?.AddHook(WindowMessageHook);
+
+        // 延迟检查虚拟声卡（等启动加载界面关闭、主窗渲染后再提示）
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(CheckVirtualCableOnce));
+    }
+
+    private bool _virtualCableChecked;
+    private HwndSource? _windowSource;
+
+    /// <summary>
+    /// 检测系统是否安装 VB-Cable 虚拟声卡；缺失则提示并引导运行官方安装程序（仅提示一次）。
+    /// </summary>
+    private void CheckVirtualCableOnce()
+    {
+        if (_virtualCableChecked) return;
+        _virtualCableChecked = true;
+
+        if (VirtualCableHelper.IsInstalled(_viewModel.Engine.DeviceManager))
+            return;
+
+        var loc = LocalizationManager.Instance;
+        var result = MessageBox.Show(loc["Driver.NoCableBody"], loc["Driver.NoCableTitle"],
+            MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (result == MessageBoxResult.Yes)
+            LaunchVirtualCableInstaller();
+    }
+
+    /// <summary>解压随包驱动并提权运行官方安装程序（VB-Cable Setup）。</summary>
+    private void LaunchVirtualCableInstaller()
+    {
+        var zipPath = Path.Combine(AppContext.BaseDirectory, VirtualCableHelper.DriverPackFileName);
+        var setup = VirtualCableHelper.ExtractDriverPack(zipPath);
+        var loc = LocalizationManager.Instance;
+        if (setup == null)
+        {
+            MessageBox.Show(loc["Driver.ZipMissing"], loc["Driver.NoCableTitle"], MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        bool launched = VirtualCableHelper.LaunchInstaller(setup);
+        MessageBox.Show(
+            launched ? loc["Driver.InstallLaunched"] : loc["Driver.LaunchFailed"],
+            loc["Driver.NoCableTitle"], MessageBoxButton.OK,
+            launched ? MessageBoxImage.Information : MessageBoxImage.Warning);
+    }
+
+    /// <summary>处理自定义窗口消息：新实例请求显示主窗口。</summary>
+    private IntPtr WindowMessageHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == App.ActivateWindowMessage)
+        {
+            ShowFromTray();
+            handled = true;
+        }
+        return IntPtr.Zero;
     }
 
     private void InitializeTrayIcon()
     {
+        var loc = LocalizationManager.Instance;
         var contextMenu = new ContextMenu();
 
-        var showItem = new MenuItem { Header = "Показать окно" };
+        var showItem = new MenuItem { Header = loc["Tray.ShowWindow"] };
         showItem.Click += (s, e) => ShowFromTray();
 
-        var overlayItem = new MenuItem { Header = "🖥 Оверлей", IsCheckable = true };
+        var overlayItem = new MenuItem { Header = loc["Tray.Overlay"], IsCheckable = true };
         overlayItem.Click += (s, e) =>
         {
             if (overlayItem.IsChecked) ShowOverlay();
             else _overlayWindow?.Hide();
         };
 
-        var startStopItem = new MenuItem { Header = "Запустить/Остановить" };
+        var startStopItem = new MenuItem { Header = loc["Tray.StartStop"] };
         startStopItem.Click += (s, e) => _viewModel.StartStopCommand.Execute(null);
 
         var autoStartItem = new MenuItem
         {
-            Header = "Автозагрузка",
+            Header = loc["Tray.AutoStart"],
             IsCheckable = true,
             IsChecked = IsInStartup()
         };
         autoStartItem.Click += (s, e) => ToggleAutoStart(autoStartItem.IsChecked);
 
-        var exitItem = new MenuItem { Header = "Выход" };
+        var exitItem = new MenuItem { Header = loc["Tray.Exit"] };
         exitItem.Click += (s, e) => ExitApplication();
 
-        var helpItem = new MenuItem { Header = "❓ Справка" };
+        var helpItem = new MenuItem { Header = loc["Tray.Help"] };
         helpItem.Click += (s, e) => ShowHelp_Click(this, e);
 
         contextMenu.Items.Add(showItem);
@@ -361,20 +440,21 @@ public partial class MainWindow : Window
         _trayIcon.TrayMouseDoubleClick += (s, e) => ShowFromTray();
     }
 
-    private void OnStateChanged(object? sender, EventArgs e)
-    {
-        // Кнопка «свернуть» (−) — стандартное сворачивание в таскбар.
-        // Прячем в трей только по крестику (см. OnWindowClosing).
-    }
-
     private void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (!_isExiting)
+        if (_isExiting) return;
+
+        if (_viewModel.CloseBehavior == "exit")
         {
-            // Крестик → прячем в трей (окно остаётся живым, вернуть через иконку трея)
-            e.Cancel = true;
-            Hide();
+            // 设置「直接退出」：保存设置并允许关闭（资源释放在 OnClosed）
+            _isExiting = true;
+            try { _viewModel.ForceSave(); } catch { }
+            return; // 不取消关闭
         }
+
+        // 默认「隐藏到托盘」：取消关闭并隐藏（窗口保持存活，可从托盘恢复）
+        e.Cancel = true;
+        Hide();
     }
 
     private void ShowFromTray()
@@ -446,7 +526,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Ошибка: {ex.Message}");
+            MessageBox.Show(LocalizationManager.Instance.Format("Msg.Error", ex.Message));
         }
     }
 
@@ -458,43 +538,88 @@ public partial class MainWindow : Window
     private void RegisterAllHotKeys()
     {
         _hotKeyManager.UnregisterAll();
+        var failures = new List<string>();
+
         foreach (var clipVm in _viewModel.SoundClips)
         {
             if (!string.IsNullOrEmpty(clipVm.HotKeyRaw))
             {
                 var clipId = clipVm.Id;
-                _hotKeyManager.Register(clipId, clipVm.HotKeyRaw, () =>
+                var ok = _hotKeyManager.TryRegister(clipId, clipVm.HotKeyRaw, () =>
                 {
                     Dispatcher.BeginInvoke(() => _viewModel.Engine.Soundboard.ToggleClip(clipId));
-                });
+                }, out var kind);
+                if (!ok)
+                {
+                    clipVm.HotKeyConflict = true;
+                    if (kind == GlobalHotKeyManager.HotKeyConflictKind.OsTaken)
+                    {
+                        failures.Add(LocalizationManager.Instance.Format("HotKey.OsTaken", clipVm.HotKeyRaw));
+                    }
+                }
+                else
+                {
+                    clipVm.HotKeyConflict = false;
+                }
+                clipVm.RefreshHotKeyTag();
+            }
+            else
+            {
+                clipVm.HotKeyConflict = false;
+                clipVm.RefreshHotKeyTag();
             }
         }
 
         // Глобальные хоткеи движка и стоп-всех
-        RegisterGlobalHotKey(EngineKeyId, _viewModel.Engine.Settings.EngineHotKey,
-            () => Dispatcher.BeginInvoke(() => _viewModel.StartStopCommand.Execute(null)));
-        RegisterGlobalHotKey(StopAllKeyId, _viewModel.Engine.Settings.StopAllHotKey,
-            () => Dispatcher.BeginInvoke(() => _viewModel.StopAllClipsCommand.Execute(null)));
+        if (!RegisterGlobalHotKey(EngineKeyId, _viewModel.Engine.Settings.EngineHotKey,
+            () => Dispatcher.BeginInvoke(() => _viewModel.StartStopCommand.Execute(null))))
+        {
+            if (!string.IsNullOrEmpty(_viewModel.Engine.Settings.EngineHotKey))
+                failures.Add(LocalizationManager.Instance.Format("HotKey.OsTaken", _viewModel.Engine.Settings.EngineHotKey));
+        }
+        if (!RegisterGlobalHotKey(StopAllKeyId, _viewModel.Engine.Settings.StopAllHotKey,
+            () => Dispatcher.BeginInvoke(() => _viewModel.StopAllClipsCommand.Execute(null))))
+        {
+            if (!string.IsNullOrEmpty(_viewModel.Engine.Settings.StopAllHotKey))
+                failures.Add(LocalizationManager.Instance.Format("HotKey.OsTaken", _viewModel.Engine.Settings.StopAllHotKey));
+        }
 
-        EngineKeyBox.Text = _viewModel.Engine.Settings.EngineHotKey ?? "Нет";
-        StopAllKeyBox.Text = _viewModel.Engine.Settings.StopAllHotKey ?? "Нет";
+        var none = LocalizationManager.Instance["Common.None"];
+        EngineKeyBox.Text = _viewModel.Engine.Settings.EngineHotKey ?? none;
+        StopAllKeyBox.Text = _viewModel.Engine.Settings.StopAllHotKey ?? none;
+
+        if (failures.Count > 0)
+            ShowHotKeyRegistrationFailures(failures);
     }
 
-    private void RegisterGlobalHotKey(string id, string? hotKey, Action callback)
+    private bool RegisterGlobalHotKey(string id, string? hotKey, Action callback)
     {
-        if (string.IsNullOrEmpty(hotKey)) return;
+        if (string.IsNullOrEmpty(hotKey)) return true;
         _hotKeyManager.Unregister(id);
-        _hotKeyManager.Register(id, hotKey, callback);
+        return _hotKeyManager.Register(id, hotKey, callback);
     }
 
-    private void EngineKeyBox_GotFocus(object sender, RoutedEventArgs e) => EngineKeyBox.Text = "Нажмите комбинацию...";
+    /// <summary>clipId → 片段显示名（用于冲突提示）。</summary>
+    private string? ResolveClipName(string clipId)
+        => _viewModel.SoundClips.FirstOrDefault(c => c.Id == clipId)?.EffectiveName;
+
+    /// <summary>弹窗列出注册失败的快捷键（系统/他程序占用）。</summary>
+    private void ShowHotKeyRegistrationFailures(IEnumerable<string> failures)
+    {
+        var loc = LocalizationManager.Instance;
+        var list = string.Join("\n", failures.Distinct());
+        MessageBox.Show(loc.Format("HotKey.RegisterFailuresBody", list), loc["HotKey.RegisterFailuresTitle"],
+            MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    private void EngineKeyBox_GotFocus(object sender, RoutedEventArgs e) => EngineKeyBox.Text = LocalizationManager.Instance["Main.HotkeyPlaceholder"];
 
     private void EngineKeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         e.Handled = true;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (IsModifierKey(key)) return;
-        if (key == Key.Escape) { EngineKeyBox.Text = _viewModel.Engine.Settings.EngineHotKey ?? "Нет"; Keyboard.ClearFocus(); return; }
+        if (key == Key.Escape) { EngineKeyBox.Text = _viewModel.Engine.Settings.EngineHotKey ?? LocalizationManager.Instance["Common.None"]; Keyboard.ClearFocus(); return; }
 
         string hotKey = GlobalHotKeyManager.KeyEventToString(e);
         if (!string.IsNullOrEmpty(hotKey))
@@ -502,10 +627,13 @@ public partial class MainWindow : Window
             _hotKeyManager.Unregister(EngineKeyId);
             _viewModel.Engine.Settings.EngineHotKey = hotKey;
             EngineKeyBox.Text = hotKey;
-            RegisterGlobalHotKey(EngineKeyId, hotKey,
+            bool ok = RegisterGlobalHotKey(EngineKeyId, hotKey,
                 () => Dispatcher.BeginInvoke(() => _viewModel.StartStopCommand.Execute(null)));
             _viewModel.ForceSave();
-            _viewModel.StatusMessage = $"Горячая клавиша движка: {hotKey}";
+            if (ok)
+                _viewModel.ShowStatus("Msg.EngineHotkey", hotKey);
+            else
+                _viewModel.ShowStatus("HotKey.OsTaken", hotKey);
         }
         Keyboard.ClearFocus();
     }
@@ -514,18 +642,18 @@ public partial class MainWindow : Window
     {
         _hotKeyManager.Unregister(EngineKeyId);
         _viewModel.Engine.Settings.EngineHotKey = null;
-        EngineKeyBox.Text = "Нет";
+        EngineKeyBox.Text = LocalizationManager.Instance["Common.None"];
         _viewModel.ForceSave();
     }
 
-    private void StopAllKeyBox_GotFocus(object sender, RoutedEventArgs e) => StopAllKeyBox.Text = "Нажмите комбинацию...";
+    private void StopAllKeyBox_GotFocus(object sender, RoutedEventArgs e) => StopAllKeyBox.Text = LocalizationManager.Instance["Main.HotkeyPlaceholder"];
 
     private void StopAllKeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         e.Handled = true;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (IsModifierKey(key)) return;
-        if (key == Key.Escape) { StopAllKeyBox.Text = _viewModel.Engine.Settings.StopAllHotKey ?? "Нет"; Keyboard.ClearFocus(); return; }
+        if (key == Key.Escape) { StopAllKeyBox.Text = _viewModel.Engine.Settings.StopAllHotKey ?? LocalizationManager.Instance["Common.None"]; Keyboard.ClearFocus(); return; }
 
         string hotKey = GlobalHotKeyManager.KeyEventToString(e);
         if (!string.IsNullOrEmpty(hotKey))
@@ -533,10 +661,13 @@ public partial class MainWindow : Window
             _hotKeyManager.Unregister(StopAllKeyId);
             _viewModel.Engine.Settings.StopAllHotKey = hotKey;
             StopAllKeyBox.Text = hotKey;
-            RegisterGlobalHotKey(StopAllKeyId, hotKey,
+            bool ok = RegisterGlobalHotKey(StopAllKeyId, hotKey,
                 () => Dispatcher.BeginInvoke(() => _viewModel.StopAllClipsCommand.Execute(null)));
             _viewModel.ForceSave();
-            _viewModel.StatusMessage = $"Горячая клавиша «стоп все»: {hotKey}";
+            if (ok)
+                _viewModel.ShowStatus("Msg.StopAllHotkey", hotKey);
+            else
+                _viewModel.ShowStatus("HotKey.OsTaken", hotKey);
         }
         Keyboard.ClearFocus();
     }
@@ -545,7 +676,7 @@ public partial class MainWindow : Window
     {
         _hotKeyManager.Unregister(StopAllKeyId);
         _viewModel.Engine.Settings.StopAllHotKey = null;
-        StopAllKeyBox.Text = "Нет";
+        StopAllKeyBox.Text = LocalizationManager.Instance["Common.None"];
         _viewModel.ForceSave();
     }
 
@@ -562,6 +693,7 @@ public partial class MainWindow : Window
             // Если OnClosed вызвался без ExitApplication (например Alt+F4 дважды)
             try { _viewModel.ForceSave(); } catch { }
         }
+        _windowSource?.RemoveHook(WindowMessageHook);
         _hotKeyManager.Dispose();
         _trayIcon?.Dispose();
         _viewModel.Dispose();
