@@ -17,9 +17,9 @@
 		<Copyright>Copyright © 2024-2026 Yakodan &amp; D BOY</Copyright>
 
 		<!-- Версия -->
-		<Version>1.0.3</Version>
-		<AssemblyVersion>1.0.3</AssemblyVersion>
-		<FileVersion>1.0.3</FileVersion>
+		<Version>1.0.4</Version>
+		<AssemblyVersion>1.0.4</AssemblyVersion>
+		<FileVersion>1.0.4</FileVersion>
 
 		<!-- Иконка -->
 		<ApplicationIcon>Resources\Icons\app.ico</ApplicationIcon>

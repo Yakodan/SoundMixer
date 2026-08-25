@@ -47,16 +47,19 @@
                             Click="ToggleOverlay_Click"
                             Style="{StaticResource ModernButton}"
                             Background="{DynamicResource ToolButtonBackground}"
+                            Foreground="{DynamicResource TextPrimary}"
                             Margin="8,0,0,0" Padding="12,8"
                             ToolTip="{Binding [Main.OverlayTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                     <Button Content="❓" Click="ShowHelp_Click"
                             Style="{StaticResource ModernButton}"
                             Background="{DynamicResource ToolButtonBackground}"
+                            Foreground="{DynamicResource TextPrimary}"
                             Margin="6,0,0,0" Padding="10,8"
                             ToolTip="{Binding [Main.HelpTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                     <Button Content="ℹ️" Click="ShowAbout_Click"
                             Style="{StaticResource ModernButton}"
                             Background="{DynamicResource ToolButtonBackground}"
+                            Foreground="{DynamicResource TextPrimary}"
                             Margin="6,0,0,0" Padding="10,8"
                             ToolTip="{Binding [Main.AboutTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                 </StackPanel>
@@ -87,10 +90,12 @@
                     <Button Content="🔄" Command="{Binding RefreshDevicesCommand}"
                             Style="{StaticResource ModernButton}"
                             Background="{DynamicResource ToolButtonBackground}"
+                            Foreground="{DynamicResource TextPrimary}"
                             Padding="10,8" Margin="4,0" ToolTip="{Binding [Main.RefreshTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                     <Button Content="💾" Command="{Binding SaveSettingsCommand}"
                             Style="{StaticResource ModernButton}"
                             Background="{DynamicResource ToolButtonBackground}"
+                            Foreground="{DynamicResource TextPrimary}"
                             Padding="10,8" Margin="4,0,0,0" ToolTip="{Binding [Main.SaveTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                 </StackPanel>
             </Grid>
@@ -194,6 +199,7 @@
                                         <Button Content="{Binding [Common.Clear], Source={x:Static loc:LocalizationManager.Instance}}" Click="ClearEngineKey_Click"
                                                 Style="{StaticResource ModernButton}"
                                                 Background="{DynamicResource ToolButtonBackground}"
+                                                Foreground="{DynamicResource TextPrimary}"
                                                 Padding="8,4" FontSize="11" Margin="8,0,0,0" />
                                     </StackPanel>
 
@@ -207,6 +213,7 @@
                                         <Button Content="{Binding [Common.Clear], Source={x:Static loc:LocalizationManager.Instance}}" Click="ClearStopAllKey_Click"
                                                 Style="{StaticResource ModernButton}"
                                                 Background="{DynamicResource ToolButtonBackground}"
+                                                Foreground="{DynamicResource TextPrimary}"
                                                 Padding="8,4" FontSize="11" Margin="8,0,0,0" />
                                     </StackPanel>
                                 </StackPanel>
@@ -228,8 +235,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="0"><Setter Property="Background" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="0"><Setter Property="Background" Value="{DynamicResource DangerBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -238,8 +246,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="1"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="1"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -248,8 +257,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="2"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="2"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -258,8 +268,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="3"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="3"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -268,8 +279,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="4"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="4"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -278,8 +290,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="5"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="5"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -288,8 +301,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="6"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="6"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -298,8 +312,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="7"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="7"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -308,8 +323,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="8"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="8"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -318,8 +334,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="9"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="9"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -328,8 +345,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="10"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="10"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
@@ -338,8 +356,9 @@
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource ModernButton}">
                                                     <Setter Property="Background" Value="{DynamicResource ToolButtonBackground}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="11"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding VoiceEffectType}" Value="11"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" /></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Button.Style>
