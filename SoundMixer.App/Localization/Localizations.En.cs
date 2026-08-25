@@ -25,6 +25,18 @@ internal static partial class Localizations
         d["InputDlg.OK"] = "OK";
         d["InputDlg.VolumeLimitPrompt"] = "Enter the volume limit in percent (5% – 500%):";
         d["InputDlg.VolumeLimitHint"] = "Enter a number between 5 and 500, e.g. 250 for 250%.";
+        d["Splash.Subtitle"] = "Virtual audio mixer";
+        d["Splash.Loading"] = "Loading…";
+        d["Splash.Initializing"] = "Initializing audio engine…";
+        d["Splash.LoadingClips"] = "Loading sound clips…";
+        d["Splash.Starting"] = "Starting interface…";
+        d["Driver.NoCableTitle"] = "Virtual audio cable not detected";
+        d["Driver.NoCableBody"] = "SoundMixer needs a VB-Cable virtual audio cable to work (it sends the processed sound to CABLE Input for Discord/Zoom, etc.). No matching device was detected.\n\nLaunch the official VB-Cable installer now?";
+        d["Driver.InstallNow"] = "Install now";
+        d["Driver.Later"] = "Later";
+        d["Driver.InstallLaunched"] = "The VB-Cable installer was launched. Follow its steps (a reboot may be needed), then refresh the device list.";
+        d["Driver.ZipMissing"] = "The bundled driver pack (VBCABLE_Driver_Pack43.zip) was not found. Please download VB-Cable from vb-cable.com and install it.";
+        d["Driver.LaunchFailed"] = "Could not launch the installer (admin rights may have been denied). Please run VBCABLE_Setup_x64.exe manually as administrator.";
 
         // ============ About window ============
         d["About.Title"] = "About SoundMixer Pro";

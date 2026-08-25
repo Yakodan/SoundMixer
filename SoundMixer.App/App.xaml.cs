@@ -1,10 +1,12 @@
 using SoundMixer.App.Localization;
+using SoundMixer.App.Views;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace SoundMixer.App;
 
@@ -82,18 +84,35 @@ public partial class App : Application
             }
         }
 
-        var window = new MainWindow();
+        // 启动加载界面
+        var loc = LocalizationManager.Instance;
+        var splash = new SplashWindow();
+        splash.SetSubtitle(loc["Splash.Subtitle"]);
+        splash.Show();
+        // 让 splash 先渲染一帧，再阻塞式构造主窗（MainViewModel/AudioEngine 加载较耗时）
+        Dispatcher.CurrentDispatcher.Invoke(new Action(() => { }), DispatcherPriority.Render);
 
-        if (startMinimized)
+        try
         {
-            window.WindowState = WindowState.Minimized;
-            window.ShowActivated = false;
-            window.Show();
-            window.Hide();
+            splash.SetStatus(loc["Splash.Initializing"]);
+            var window = new MainWindow();
+            splash.SetStatus(loc["Splash.Starting"]);
+
+            if (startMinimized)
+            {
+                window.WindowState = WindowState.Minimized;
+                window.ShowActivated = false;
+                window.Show();
+                window.Hide();
+            }
+            else
+            {
+                window.Show();
+            }
         }
-        else
+        finally
         {
-            window.Show();
+            splash.Close();
         }
     }
 

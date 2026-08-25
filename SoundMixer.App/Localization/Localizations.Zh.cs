@@ -25,6 +25,18 @@ internal static partial class Localizations
         d["InputDlg.OK"] = "确定";
         d["InputDlg.VolumeLimitPrompt"] = "请输入音量上限百分比（5% ~ 500%）：";
         d["InputDlg.VolumeLimitHint"] = "输入 5 到 500 之间的数值，如 250 表示 250%。";
+        d["Splash.Subtitle"] = "虚拟音频混音器";
+        d["Splash.Loading"] = "正在加载…";
+        d["Splash.Initializing"] = "正在初始化音频引擎…";
+        d["Splash.LoadingClips"] = "正在加载声音片段…";
+        d["Splash.Starting"] = "正在启动界面…";
+        d["Driver.NoCableTitle"] = "未检测到虚拟声卡";
+        d["Driver.NoCableBody"] = "SoundMixer 需要 VB-Cable 虚拟声卡才能工作（把处理后的声音送到 CABLE Input，供 Discord/Zoom 等使用）。当前未检测到相关设备。\n\n是否立即打开 VB-Cable 官方安装程序？";
+        d["Driver.InstallNow"] = "一键安装";
+        d["Driver.Later"] = "稍后";
+        d["Driver.InstallLaunched"] = "已打开 VB-Cable 安装程序，请按提示完成安装（可能需要重启），完成后刷新设备列表。";
+        d["Driver.ZipMissing"] = "未找到随程序分发的驱动包（VBCABLE_Driver_Pack43.zip）。请从官网 vb-cable.com 下载 VB-Cable 并安装。";
+        d["Driver.LaunchFailed"] = "无法启动安装程序（可能未授予管理员权限）。请手动以管理员身份运行 VBCABLE_Setup_x64.exe。";
 
         // ============ 关于窗口 ============
         d["About.Title"] = "关于 SoundMixer Pro";

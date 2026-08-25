@@ -25,6 +25,18 @@ internal static partial class Localizations
         d["InputDlg.OK"] = "ОК";
         d["InputDlg.VolumeLimitPrompt"] = "Введите лимит громкости в процентах (5% – 500%):";
         d["InputDlg.VolumeLimitHint"] = "Введите число от 5 до 500, например 250 для 250%.";
+        d["Splash.Subtitle"] = "Виртуальный аудиомикшер";
+        d["Splash.Loading"] = "Загрузка…";
+        d["Splash.Initializing"] = "Инициализация аудиодвижка…";
+        d["Splash.LoadingClips"] = "Загрузка звуковых фрагментов…";
+        d["Splash.Starting"] = "Запуск интерфейса…";
+        d["Driver.NoCableTitle"] = "Виртуальный кабель не обнаружен";
+        d["Driver.NoCableBody"] = "Для работы SoundMixer нужен виртуальный кабель VB-Cable (он передаёт обработанный звук в CABLE Input для Discord/Zoom и др.). Подходящее устройство не найдено.\n\nЗапустить официальный установщик VB-Cable сейчас?";
+        d["Driver.InstallNow"] = "Установить";
+        d["Driver.Later"] = "Позже";
+        d["Driver.InstallLaunched"] = "Установщик VB-Cable запущен. Следуйте его шагам (возможно, потребуется перезагрузка), затем обновите список устройств.";
+        d["Driver.ZipMissing"] = "Пакет драйвера (VBCABLE_Driver_Pack43.zip) не найден рядом с программой. Скачайте VB-Cable с сайта vb-cable.com и установите его.";
+        d["Driver.LaunchFailed"] = "Не удалось запустить установщик (возможно, отказано в правах администратора). Запустите VBCABLE_Setup_x64.exe вручную от имени администратора.";
 
         // ============ Окно «О программе» ============
         d["About.Title"] = "О SoundMixer Pro";

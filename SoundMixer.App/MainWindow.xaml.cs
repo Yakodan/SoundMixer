@@ -5,10 +5,12 @@ using SoundMixer.App.Localization;
 using SoundMixer.App.ViewModels;
 using SoundMixer.App.Views;
 using SoundMixer.Core.Audio;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace SoundMixer.App;
 
@@ -319,9 +321,49 @@ public partial class MainWindow : Window
         var helper = new WindowInteropHelper(this);
         _windowSource = HwndSource.FromHwnd(helper.Handle);
         _windowSource?.AddHook(WindowMessageHook);
+
+        // 延迟检查虚拟声卡（等启动加载界面关闭、主窗渲染后再提示）
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(CheckVirtualCableOnce));
     }
 
+    private bool _virtualCableChecked;
     private HwndSource? _windowSource;
+
+    /// <summary>
+    /// 检测系统是否安装 VB-Cable 虚拟声卡；缺失则提示并引导运行官方安装程序（仅提示一次）。
+    /// </summary>
+    private void CheckVirtualCableOnce()
+    {
+        if (_virtualCableChecked) return;
+        _virtualCableChecked = true;
+
+        if (VirtualCableHelper.IsInstalled(_viewModel.Engine.DeviceManager))
+            return;
+
+        var loc = LocalizationManager.Instance;
+        var result = MessageBox.Show(loc["Driver.NoCableBody"], loc["Driver.NoCableTitle"],
+            MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (result == MessageBoxResult.Yes)
+            LaunchVirtualCableInstaller();
+    }
+
+    /// <summary>解压随包驱动并提权运行官方安装程序（VB-Cable Setup）。</summary>
+    private void LaunchVirtualCableInstaller()
+    {
+        var zipPath = Path.Combine(AppContext.BaseDirectory, VirtualCableHelper.DriverPackFileName);
+        var setup = VirtualCableHelper.ExtractDriverPack(zipPath);
+        var loc = LocalizationManager.Instance;
+        if (setup == null)
+        {
+            MessageBox.Show(loc["Driver.ZipMissing"], loc["Driver.NoCableTitle"], MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        bool launched = VirtualCableHelper.LaunchInstaller(setup);
+        MessageBox.Show(
+            launched ? loc["Driver.InstallLaunched"] : loc["Driver.LaunchFailed"],
+            loc["Driver.NoCableTitle"], MessageBoxButton.OK,
+            launched ? MessageBoxImage.Information : MessageBoxImage.Warning);
+    }
 
     /// <summary>处理自定义窗口消息：新实例请求显示主窗口。</summary>
     private IntPtr WindowMessageHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
