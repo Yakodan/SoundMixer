@@ -36,9 +36,20 @@ public partial class ClipSettingsWindow : Window
 
         EmojiButton.DataContext = clipVm;
         NameInput.Text = clipVm.Name;
-        VolumeSlider.Value = clipVm.Volume;
         LoopCheck.IsChecked = clipVm.Loop;
         HotKeyBox.Text = clipVm.HotKeyDisplay;
+
+        // 音量上限下拉：100%/150%/200%/300%（Tag 存小数），默认 200%
+        VolumeLimitBox.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = "100%", Tag = 1.0f });
+        VolumeLimitBox.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = "150%", Tag = 1.5f });
+        VolumeLimitBox.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = "200%", Tag = 2.0f });
+        VolumeLimitBox.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = "300%", Tag = 3.0f });
+        SelectVolumeLimit(clipVm.VolumeLimit);
+
+        // 按上限设置滑块最大值，再设当前值（若超出上限则钳到上限）
+        VolumeSlider.Maximum = clipVm.VolumeLimit;
+        VolumeSlider.Value = Math.Min(clipVm.Volume, clipVm.VolumeLimit);
+
         UpdateVolumeLabel();
         UpdateTrimInfo();
         UpdateHotKeyConflictVisibility();
@@ -46,9 +57,40 @@ public partial class ClipSettingsWindow : Window
         VolumeSlider.ValueChanged += (s, e) => UpdateVolumeLabel();
     }
 
+    /// <summary>选中与给定上限最接近的上限项（未命中则取最接近；无匹配就 200%）。</summary>
+    private void SelectVolumeLimit(float limit)
+    {
+        float best = 2.0f;
+        double bestDist = double.MaxValue;
+        foreach (System.Windows.Controls.ComboBoxItem item in VolumeLimitBox.Items)
+        {
+            if (item.Tag is float v && Math.Abs(v - limit) < bestDist)
+            {
+                bestDist = Math.Abs(v - limit);
+                best = v;
+            }
+        }
+        VolumeLimitBox.SelectedValue = best;
+        foreach (System.Windows.Controls.ComboBoxItem item in VolumeLimitBox.Items)
+        {
+            if (item.Tag is float v && v == best) { VolumeLimitBox.SelectedItem = item; break; }
+        }
+    }
+
+    private void VolumeLimitBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (VolumeLimitBox.SelectedItem is System.Windows.Controls.ComboBoxItem item && item.Tag is float limit)
+        {
+            VolumeSlider.Maximum = limit;
+            if (VolumeSlider.Value > limit) VolumeSlider.Value = limit;
+            UpdateVolumeLabel();
+        }
+    }
+
     private void UpdateVolumeLabel()
     {
-        VolumeLabel.Text = $"{VolumeSlider.Value:P0}";
+        // 无级显示：保留 1 位小数（如 153.5%）
+        VolumeLabel.Text = $"{VolumeSlider.Value * 100:0.#}%";
     }
 
     private void UpdateTrimInfo()
@@ -179,6 +221,8 @@ public partial class ClipSettingsWindow : Window
     {
         _clipVm.Name = NameInput.Text;
         _clipVm.Volume = (float)VolumeSlider.Value;
+        if (VolumeLimitBox.SelectedItem is System.Windows.Controls.ComboBoxItem limitItem && limitItem.Tag is float limit)
+            _clipVm.VolumeLimit = limit;
         _clipVm.Loop = LoopCheck.IsChecked ?? false;
         _clipVm.HotKeyRaw = _newHotKey;
         if (_newEmoji != null) _clipVm.Emoji = _newEmoji;

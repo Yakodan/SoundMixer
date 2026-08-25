@@ -156,6 +156,28 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
         set { _selectedTheme = value; ThemeManager.ApplyTheme(value); _engine.Settings.Theme = value; OnPropertyChanged(); }
     }
 
+    // ---------- 关闭行为 ----------
+    /// <summary>关闭行为选项（Key=存储值 "tray"/"exit"，Value=本地化显示名）。getter 每次重建以跟随语言切换。</summary>
+    public List<KeyValuePair<string, string>> CloseBehaviorOptions => new()
+    {
+        new("tray", LocalizationManager.Instance["App.CloseBehavior.Tray"]),
+        new("exit", LocalizationManager.Instance["App.CloseBehavior.Exit"]),
+    };
+
+    private string _closeBehavior = "tray";
+    /// <summary>点击关闭按钮的行为："tray"=隐藏到托盘，"exit"=直接退出。默认 tray。</summary>
+    public string CloseBehavior
+    {
+        get => _closeBehavior;
+        set
+        {
+            if (_closeBehavior == value) return;
+            _closeBehavior = value;
+            _engine.Settings.CloseBehavior = value;
+            OnPropertyChanged();
+        }
+    }
+
     // ---------- 语言 ----------
     /// <summary>界面可选语言（显示名由 ComboBox ItemTemplate 本地化）。</summary>
     public IReadOnlyList<System.Globalization.CultureInfo> AvailableLanguages => LocalizationManager.Instance.AvailableCultures;
@@ -206,6 +228,7 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
                 OnPropertyChanged(nameof(StartStopButtonText));
                 OnPropertyChanged(nameof(EngineStateText));
                 OnPropertyChanged(nameof(CurrentLanguageName));
+                OnPropertyChanged(nameof(CloseBehaviorOptions));
             }
         }; // вкл
 
@@ -235,6 +258,7 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
 
         _selectedTheme = _engine.Settings.Theme;
         ThemeManager.ApplyTheme(_selectedTheme);
+        _closeBehavior = _engine.Settings.CloseBehavior;
 
         _uiTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         _uiTimer.Tick += (s, e) => UpdateUI();

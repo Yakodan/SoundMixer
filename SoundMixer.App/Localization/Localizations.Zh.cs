@@ -18,6 +18,9 @@ internal static partial class Localizations
         d["Common.SecShort"] = "{0:F1} 秒";
         d["App.Lang"] = "语言: ";
         d["App.ErrorTitle"] = "SoundMixer Pro 错误";
+        d["App.CloseBehavior.Tray"] = "隐藏到系统托盘";
+        d["App.CloseBehavior.Exit"] = "直接退出";
+        d["HotKey.CardConflicted"] = "快捷键已占用";
 
         // ============ 关于窗口 ============
         d["About.Title"] = "关于 SoundMixer Pro";
@@ -59,6 +62,8 @@ internal static partial class Localizations
         d["Main.Volume.MonitorSnd"] = "🔊 听到声音";
         d["Main.Volume.MonitorVolume"] = "监听音量: ";
         d["Main.Section.Hotkeys"] = "⚡ 全局热键";
+        d["Main.Section.App"] = "⚙️ 应用";
+        d["Main.App.CloseBehavior"] = "点击关闭按钮时:";
         d["Main.Hotkeys.Engine"] = "▶/⏸ 启动 / 停止引擎";
         d["Main.Hotkeys.StopAll"] = "⏹ 停止所有声音";
         d["Main.HotkeyTooltip"] = "点击后按下组合键";
@@ -143,6 +148,7 @@ internal static partial class Localizations
         d["ClipSettings.EmojiTooltip"] = "点击更换表情";
         d["ClipSettings.Name"] = "名称: ";
         d["ClipSettings.Volume"] = "音量: ";
+        d["ClipSettings.VolumeLimit"] = "音量上限:";
         d["ClipSettings.Loop"] = "循环播放";
         d["ClipSettings.Hotkey"] = "热键: ";
         d["ClipSettings.HotkeyTooltip"] = "点击后按下组合键";

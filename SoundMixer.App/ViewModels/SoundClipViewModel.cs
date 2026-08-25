@@ -84,6 +84,16 @@ public class SoundClipViewModel : INotifyPropertyChanged
         set { _clip.Info.Volume = value; OnPropertyChanged(); }
     }
 
+    /// <summary>音量上限（1.0=100% … 3.0=300%）。</summary>
+    public float VolumeLimit
+    {
+        get => _clip.Info.VolumeLimit;
+        set { _clip.Info.VolumeLimit = value; OnPropertyChanged(); }
+    }
+
+    /// <summary>音量上限百分比显示（如 200%）。</summary>
+    public string VolumeLimitDisplay => $"{_clip.Info.VolumeLimit * 100:0}%";
+
     public bool Loop
     {
         get => _clip.Info.Loop;
@@ -111,6 +121,24 @@ public class SoundClipViewModel : INotifyPropertyChanged
         set { _isRecordingHotKey = value; OnPropertyChanged(); }
     }
 
+    private bool _hotKeyConflict;
+    /// <summary>该片段的快捷键是否注册失败（被系统/其他程序占用）——卡片上标红。</summary>
+    public bool HotKeyConflict
+    {
+        get => _hotKeyConflict;
+        set { _hotKeyConflict = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasHotKey)); }
+    }
+
+    /// <summary>是否绑定了快捷键（卡片上显示快捷键小字的前提）。</summary>
+    public bool HasHotKey => !string.IsNullOrEmpty(_clip.Info.HotKey);
+
+    /// <summary>卡片上显示的快捷键小字：绑定了就显示组合键；注册失败时显示「已占用」。未绑定返回空。</summary>
+    public string HotKeyTag => !HasHotKey
+        ? ""
+        : _hotKeyConflict
+            ? LocalizationManager.Instance["HotKey.CardConflicted"]
+            : _clip.Info.HotKey!;
+
     public SoundClipViewModel(SoundClip clip)
     {
         _clip = clip;
@@ -119,6 +147,13 @@ public class SoundClipViewModel : INotifyPropertyChanged
     public void RefreshPlayState()
     {
         OnPropertyChanged(nameof(IsPlaying));
+    }
+
+    /// <summary>刷新卡片快捷键显示（绑定变化/冲突状态变化后调用）。</summary>
+    public void RefreshHotKeyTag()
+    {
+        OnPropertyChanged(nameof(HotKeyTag));
+        OnPropertyChanged(nameof(HasHotKey));
     }
 
     public void RefreshTrimInfo()

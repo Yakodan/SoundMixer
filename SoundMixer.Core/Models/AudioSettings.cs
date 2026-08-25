@@ -40,6 +40,9 @@ public class AudioSettings
 
     [JsonProperty("theme")] public string Theme { get; set; } = "DarkPurple";
 
+    /// <summary>点击窗口关闭按钮时的行为："tray" = 隐藏到系统托盘（默认）；"exit" = 直接退出程序。</summary>
+    [JsonProperty("closeBehavior")] public string CloseBehavior { get; set; } = "tray";
+
     [JsonProperty("engineHotKey")] public string? EngineHotKey { get; set; }
     [JsonProperty("stopAllHotKey")] public string? StopAllHotKey { get; set; }
 

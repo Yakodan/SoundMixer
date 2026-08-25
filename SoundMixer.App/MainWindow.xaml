@@ -219,6 +219,18 @@
                                 </StackPanel>
                             </GroupBox>
 
+                            <GroupBox Header="{Binding [Main.Section.App], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [Main.App.CloseBehavior], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" Margin="0,0,0,3" />
+                                    <ComboBox ItemsSource="{Binding CloseBehaviorOptions}"
+                                              SelectedValue="{Binding CloseBehavior}"
+                                              SelectedValuePath="Key"
+                                              DisplayMemberPath="Value"
+                                              Width="180" HorizontalAlignment="Left"
+                                              Style="{StaticResource ModernComboBox}" />
+                                </StackPanel>
+                            </GroupBox>
+
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -554,6 +566,24 @@
                                                         <TextBlock Foreground="{DynamicResource TextOnAccent}" Opacity="0.62"
                                                                    FontSize="9.5" TextAlignment="Center">
                                                             <Run Text="{Binding Duration, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                        <!-- 快捷键小字：绑定了显示组合键；占用失败标红 -->
+                                                        <TextBlock Text="{Binding HotKeyTag}" FontSize="8.5" TextAlignment="Center"
+                                                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                                                                   Visibility="{Binding HasHotKey, Converter={StaticResource BoolToVisTrue}}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" />
+                                                                    <Setter Property="Opacity" Value="0.7" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HotKeyConflict}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                                            <Setter Property="FontWeight" Value="Bold" />
+                                                                            <Setter Property="Opacity" Value="1" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
                                                         </TextBlock>
                                                     </StackPanel>
 

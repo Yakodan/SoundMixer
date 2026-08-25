@@ -18,6 +18,9 @@ internal static partial class Localizations
         d["Common.SecShort"] = "{0:F1}с";
         d["App.Lang"] = "Язык: ";
         d["App.ErrorTitle"] = "Ошибка SoundMixer Pro";
+        d["App.CloseBehavior.Tray"] = "Скрывать в трей";
+        d["App.CloseBehavior.Exit"] = "Выходить сразу";
+        d["HotKey.CardConflicted"] = "Клавиша занята";
 
         // ============ Окно «О программе» ============
         d["About.Title"] = "О SoundMixer Pro";
@@ -59,6 +62,8 @@ internal static partial class Localizations
         d["Main.Volume.MonitorSnd"] = "🔊 Слышать звуки";
         d["Main.Volume.MonitorVolume"] = "Громкость мониторинга: ";
         d["Main.Section.Hotkeys"] = "⚡ Глобальные горячие клавиши";
+        d["Main.Section.App"] = "⚙️ Приложение";
+        d["Main.App.CloseBehavior"] = "При нажатии «закрыть»:";
         d["Main.Hotkeys.Engine"] = "▶/⏸ Запуск / стоп движка";
         d["Main.Hotkeys.StopAll"] = "⏹ Остановить все звуки";
         d["Main.HotkeyTooltip"] = "Кликните и нажмите комбинацию клавиш";
@@ -143,6 +148,7 @@ internal static partial class Localizations
         d["ClipSettings.EmojiTooltip"] = "Нажмите чтобы сменить";
         d["ClipSettings.Name"] = "Название:";
         d["ClipSettings.Volume"] = "Громкость:";
+        d["ClipSettings.VolumeLimit"] = "Лимит громкости:";
         d["ClipSettings.Loop"] = "Зацикливать";
         d["ClipSettings.Hotkey"] = "Горячая клавиша:";
         d["ClipSettings.HotkeyTooltip"] = "Кликните и нажмите комбинацию";

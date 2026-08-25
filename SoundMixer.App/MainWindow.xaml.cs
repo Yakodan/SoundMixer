@@ -58,11 +58,17 @@ public partial class MainWindow : Window
                     {
                         Dispatcher.BeginInvoke(() => _viewModel.Engine.Soundboard.ToggleClip(clipId));
                     }, out var failureKind);
+                    clipVm.HotKeyConflict = !ok;
                     if (!ok && failureKind == GlobalHotKeyManager.HotKeyConflictKind.OsTaken)
                     {
                         ShowHotKeyRegistrationFailures(new[] { LocalizationManager.Instance.Format("HotKey.OsTaken", clipVm.HotKeyRaw) });
                     }
                 }
+                else
+                {
+                    clipVm.HotKeyConflict = false;
+                }
+                clipVm.RefreshHotKeyTag();
 
                 _viewModel.ForceSave();
             }
@@ -374,12 +380,19 @@ public partial class MainWindow : Window
 
     private void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (!_isExiting)
+        if (_isExiting) return;
+
+        if (_viewModel.CloseBehavior == "exit")
         {
-            // Крестик → прячем в трей (окно остаётся живым, вернуть через иконку трея)
-            e.Cancel = true;
-            Hide();
+            // 设置「直接退出」：保存设置并允许关闭（资源释放在 OnClosed）
+            _isExiting = true;
+            try { _viewModel.ForceSave(); } catch { }
+            return; // 不取消关闭
         }
+
+        // 默认「隐藏到托盘」：取消关闭并隐藏（窗口保持存活，可从托盘恢复）
+        e.Cancel = true;
+        Hide();
     }
 
     private void ShowFromTray()
@@ -474,10 +487,24 @@ public partial class MainWindow : Window
                 {
                     Dispatcher.BeginInvoke(() => _viewModel.Engine.Soundboard.ToggleClip(clipId));
                 }, out var kind);
-                if (!ok && kind == GlobalHotKeyManager.HotKeyConflictKind.OsTaken)
+                if (!ok)
                 {
-                    failures.Add(LocalizationManager.Instance.Format("HotKey.OsTaken", clipVm.HotKeyRaw));
+                    clipVm.HotKeyConflict = true;
+                    if (kind == GlobalHotKeyManager.HotKeyConflictKind.OsTaken)
+                    {
+                        failures.Add(LocalizationManager.Instance.Format("HotKey.OsTaken", clipVm.HotKeyRaw));
+                    }
                 }
+                else
+                {
+                    clipVm.HotKeyConflict = false;
+                }
+                clipVm.RefreshHotKeyTag();
+            }
+            else
+            {
+                clipVm.HotKeyConflict = false;
+                clipVm.RefreshHotKeyTag();
             }
         }
 

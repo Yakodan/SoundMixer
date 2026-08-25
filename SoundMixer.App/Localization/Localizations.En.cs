@@ -18,6 +18,9 @@ internal static partial class Localizations
         d["Common.SecShort"] = "{0:F1}s";
         d["App.Lang"] = "Language: ";
         d["App.ErrorTitle"] = "SoundMixer Pro Error";
+        d["App.CloseBehavior.Tray"] = "Hide to system tray";
+        d["App.CloseBehavior.Exit"] = "Exit immediately";
+        d["HotKey.CardConflicted"] = "Hotkey taken";
 
         // ============ About window ============
         d["About.Title"] = "About SoundMixer Pro";
@@ -59,6 +62,8 @@ internal static partial class Localizations
         d["Main.Volume.MonitorSnd"] = "🔊 Hear sounds";
         d["Main.Volume.MonitorVolume"] = "Monitor volume: ";
         d["Main.Section.Hotkeys"] = "⚡ Global hotkeys";
+        d["Main.Section.App"] = "⚙️ App";
+        d["Main.App.CloseBehavior"] = "On close button:";
         d["Main.Hotkeys.Engine"] = "▶/⏸ Start / stop engine";
         d["Main.Hotkeys.StopAll"] = "⏹ Stop all sounds";
         d["Main.HotkeyTooltip"] = "Click and press a key combination";
@@ -143,6 +148,7 @@ internal static partial class Localizations
         d["ClipSettings.EmojiTooltip"] = "Click to change";
         d["ClipSettings.Name"] = "Name: ";
         d["ClipSettings.Volume"] = "Volume: ";
+        d["ClipSettings.VolumeLimit"] = "Volume limit:";
         d["ClipSettings.Loop"] = "Loop";
         d["ClipSettings.Hotkey"] = "Hotkey: ";
         d["ClipSettings.HotkeyTooltip"] = "Click and press a combination";
