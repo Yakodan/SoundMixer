@@ -25,4 +25,13 @@ public partial class SplashWindow : Window
 
     /// <summary>更新副标题文案（本地化后调用）。</summary>
     public void SetSubtitle(string text) => SubtitleText.Text = text;
+
+    /// <summary>更新加载详情行（如「已加载 N 个声音片段」）。</summary>
+    public void SetDetails(string text) => DetailsText.Text = text ?? "";
+
+    /// <summary>设置版本号行（如 "Version 1.0.8"）。</summary>
+    public void SetVersion(string text) => VersionText.Text = text ?? "";
+
+    /// <summary>设置版权行（如 "© 2024-2026 Yakodan & D BOY · MIT"）。</summary>
+    public void SetCopyright(string text) => CopyrightText.Text = text ?? "";
 }

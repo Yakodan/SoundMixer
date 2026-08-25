@@ -30,6 +30,9 @@ internal static partial class Localizations
         d["Splash.Initializing"] = "正在初始化音频引擎…";
         d["Splash.LoadingClips"] = "正在加载声音片段…";
         d["Splash.Starting"] = "正在启动界面…";
+        d["Splash.Version"] = "版本 {0}";
+        d["Splash.Copyright"] = "© 2024-2026 Yakodan & D BOY · MIT 许可";
+        d["Splash.ClipsLoaded"] = "已加载 {0} 个声音片段";
         d["Driver.NoCableTitle"] = "未检测到虚拟声卡";
         d["Driver.NoCableBody"] = "SoundMixer 需要 VB-Cable 虚拟声卡才能工作（把处理后的声音送到 CABLE Input，供 Discord/Zoom 等使用）。当前未检测到相关设备。\n\n是否立即打开 VB-Cable 官方安装程序？";
         d["Driver.InstallNow"] = "一键安装";

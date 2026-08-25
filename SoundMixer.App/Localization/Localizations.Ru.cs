@@ -30,6 +30,9 @@ internal static partial class Localizations
         d["Splash.Initializing"] = "Инициализация аудиодвижка…";
         d["Splash.LoadingClips"] = "Загрузка звуковых фрагментов…";
         d["Splash.Starting"] = "Запуск интерфейса…";
+        d["Splash.Version"] = "Версия {0}";
+        d["Splash.Copyright"] = "© 2024-2026 Yakodan & D BOY · Лицензия MIT";
+        d["Splash.ClipsLoaded"] = "Загружено звуковых фрагментов: {0}";
         d["Driver.NoCableTitle"] = "Виртуальный кабель не обнаружен";
         d["Driver.NoCableBody"] = "Для работы SoundMixer нужен виртуальный кабель VB-Cable (он передаёт обработанный звук в CABLE Input для Discord/Zoom и др.). Подходящее устройство не найдено.\n\nЗапустить официальный установщик VB-Cable сейчас?";
         d["Driver.InstallNow"] = "Установить";

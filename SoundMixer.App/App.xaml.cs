@@ -88,6 +88,8 @@ public partial class App : Application
         var loc = LocalizationManager.Instance;
         var splash = new SplashWindow();
         splash.SetSubtitle(loc["Splash.Subtitle"]);
+        splash.SetVersion(loc.Format("Splash.Version", GetAppVersion()));
+        splash.SetCopyright(loc["Splash.Copyright"]);
         splash.Show();
         // 让 splash 先渲染一帧，再阻塞式构造主窗（MainViewModel/AudioEngine 加载较耗时）
         Dispatcher.CurrentDispatcher.Invoke(new Action(() => { }), DispatcherPriority.Render);
@@ -96,6 +98,11 @@ public partial class App : Application
         {
             splash.SetStatus(loc["Splash.Initializing"]);
             var window = new MainWindow();
+
+            // 加载详情：已加载的声音片段数
+            if (window.DataContext is SoundMixer.App.ViewModels.MainViewModel vm)
+                splash.SetDetails(loc.Format("Splash.ClipsLoaded", vm.SoundClips.Count));
+
             splash.SetStatus(loc["Splash.Starting"]);
 
             if (startMinimized)
@@ -121,6 +128,20 @@ public partial class App : Application
     {
         try { return LocalizationManager.Instance; }
         catch { return null; }
+    }
+
+    /// <summary>程序集版本号（如 "1.0.8"），异常时兜底 "1.0.0"。</summary>
+    private static string GetAppVersion()
+    {
+        try
+        {
+            var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            return v == null ? "1.0.0" : $"{v.Major}.{v.Minor}.{v.Build}";
+        }
+        catch
+        {
+            return "1.0.0";
+        }
     }
 
     // ==================== 单实例：激活已有窗口 ====================
