@@ -137,6 +137,9 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
     public float CompressorThreshold { get => _engine.Compressor.ThresholdDb; set { _engine.Compressor.ThresholdDb = value; _engine.Settings.CompressorThreshold = value; OnPropertyChanged(); } }
     public float CompressorRatio { get => _engine.Compressor.Ratio; set { _engine.Compressor.Ratio = value; _engine.Settings.CompressorRatio = value; OnPropertyChanged(); } }
 
+    public bool GainEnabled { get => _engine.Gain.IsEnabled; set { _engine.Gain.IsEnabled = value; _engine.Settings.GainEnabled = value; OnPropertyChanged(); } }
+    public float GainDb { get => _engine.Gain.GainDb; set { _engine.Gain.GainDb = value; _engine.Settings.GainDb = value; OnPropertyChanged(); } }
+
     public int VoiceEffectType
     {
         get => _engine.VoiceEffect.EffectType;

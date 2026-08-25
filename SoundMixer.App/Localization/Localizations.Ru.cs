@@ -73,6 +73,8 @@ internal static partial class Localizations
         d["Main.Fx.Vibrato"] = "🎵 Вибрато";
         d["Main.Fx.Demon"] = "😈 Демон";
         d["Main.Fx.Intensity"] = "Интенсивность: ";
+        d["Main.Fx.Group.Gain"] = "🎚 Усиление";
+        d["Main.Fx.GainDb"] = "Усиление: ";
         d["Main.Fx.Group.NoiseGate"] = "🔇 Шумовой гейт";
         d["Main.Fx.Group.NoiseSuppression"] = "🧹 Шумоподавление";
         d["Main.Fx.Degree"] = "Степень: ";

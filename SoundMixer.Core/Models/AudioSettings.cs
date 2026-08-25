@@ -34,6 +34,10 @@ public class AudioSettings
     [JsonProperty("compressorThreshold")] public float CompressorThreshold { get; set; } = -20f;
     [JsonProperty("compressorRatio")] public float CompressorRatio { get; set; } = 4f;
 
+    // 独立增益（增益处理器，DSP 链 Order=0）
+    [JsonProperty("gainEnabled")] public bool GainEnabled { get; set; } = true;
+    [JsonProperty("gainDb")] public float GainDb { get; set; } = 0f;
+
     [JsonProperty("theme")] public string Theme { get; set; } = "DarkPurple";
 
     [JsonProperty("engineHotKey")] public string? EngineHotKey { get; set; }

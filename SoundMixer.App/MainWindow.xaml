@@ -350,6 +350,18 @@
                                 </StackPanel>
                             </GroupBox>
 
+                            <GroupBox Header="{Binding [Main.Fx.Group.Gain], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
+                                <StackPanel>
+                                    <CheckBox Content="{Binding [Common.Enable], Source={x:Static loc:LocalizationManager.Instance}}" IsChecked="{Binding GainEnabled}" Style="{StaticResource ModernCheckBox}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="{Binding [Main.Fx.GainDb], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernLabel}" Margin="0,0" />
+                                        <TextBlock Text="{Binding GainDb, StringFormat='{}{0:+0.0;-0.0;0} дБ'}" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
+                                    <Slider Value="{Binding GainDb}" Minimum="-60" Maximum="30" SmallChange="0.5"
+                                            Style="{StaticResource ModernSlider}" Margin="0,4,0,0" IsEnabled="{Binding GainEnabled}" />
+                                </StackPanel>
+                            </GroupBox>
+
                             <GroupBox Header="{Binding [Main.Fx.Group.NoiseGate], Source={x:Static loc:LocalizationManager.Instance}}" Style="{StaticResource ModernGroupBox}">
                                 <StackPanel>
                                     <CheckBox Content="{Binding [Common.Enable], Source={x:Static loc:LocalizationManager.Instance}}" IsChecked="{Binding NoiseGateEnabled}" Style="{StaticResource ModernCheckBox}" />

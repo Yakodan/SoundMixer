@@ -73,6 +73,8 @@ internal static partial class Localizations
         d["Main.Fx.Vibrato"] = "🎵 Vibrato";
         d["Main.Fx.Demon"] = "😈 Demon";
         d["Main.Fx.Intensity"] = "Intensity: ";
+        d["Main.Fx.Group.Gain"] = "🎚 Gain";
+        d["Main.Fx.GainDb"] = "Gain: ";
         d["Main.Fx.Group.NoiseGate"] = "🔇 Noise gate";
         d["Main.Fx.Group.NoiseSuppression"] = "🧹 Noise suppression";
         d["Main.Fx.Degree"] = "Amount: ";

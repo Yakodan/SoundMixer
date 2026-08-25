@@ -80,7 +80,7 @@ public class AudioEngine : IDisposable
             ClipLoadErrorOccurred?.Invoke(this, msg);
         };
 
-        _gain = new GainProcessor { Order = 0 };
+        _gain = new GainProcessor { Order = 0, IsEnabled = _settings.GainEnabled, GainDb = _settings.GainDb };
         _noiseGate = new NoiseGateProcessor { Order = 1, IsEnabled = _settings.NoiseGateEnabled, ThresholdDb = _settings.NoiseGateThreshold };
         _noiseSuppression = new NoiseSuppressionProcessor { Order = 2, IsEnabled = _settings.NoiseSuppressionEnabled, SuppressionAmount = _settings.NoiseSuppressionAmount };
         _equalizer = new EqualizerProcessor { Order = 3 };
@@ -256,6 +256,8 @@ public class AudioEngine : IDisposable
     {
         _settings.SoundClips = _soundboard.GetClipInfos();
         _settings.EqualizerBands = _equalizer.Bands.Select(b => b.GainDb).ToArray();
+        _settings.GainEnabled = _gain.IsEnabled;
+        _settings.GainDb = _gain.GainDb;
         _settings.NoiseGateEnabled = _noiseGate.IsEnabled;
         _settings.NoiseGateThreshold = _noiseGate.ThresholdDb;
         _settings.NoiseSuppressionEnabled = _noiseSuppression.IsEnabled;
@@ -275,6 +277,8 @@ public class AudioEngine : IDisposable
         bool wasRunning = _isRunning;
         bool needRestart = _settings.InputDeviceId != newSettings.InputDeviceId || _settings.VirtualCableDeviceId != newSettings.VirtualCableDeviceId || _settings.OutputDeviceId != newSettings.OutputDeviceId;
         _settings = newSettings;
+        _gain.IsEnabled = newSettings.GainEnabled;
+        _gain.GainDb = newSettings.GainDb;
         _noiseGate.IsEnabled = newSettings.NoiseGateEnabled;
         _noiseGate.ThresholdDb = newSettings.NoiseGateThreshold;
         _noiseSuppression.IsEnabled = newSettings.NoiseSuppressionEnabled;
