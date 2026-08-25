@@ -38,7 +38,7 @@ public partial class MainWindow : Window
         if (sender is not FrameworkElement el) return;
         if (el.Tag is not SoundClipViewModel clipVm) return;
 
-        var settingsWin = new ClipSettingsWindow(clipVm) { Owner = this };
+        var settingsWin = new ClipSettingsWindow(clipVm, _hotKeyManager, ResolveClipName) { Owner = this };
         if (settingsWin.ShowDialog() == true)
         {
             if (settingsWin.WasDeleted)
@@ -54,10 +54,14 @@ public partial class MainWindow : Window
                 if (!string.IsNullOrEmpty(clipVm.HotKeyRaw))
                 {
                     var clipId = clipVm.Id;
-                    _hotKeyManager.Register(clipId, clipVm.HotKeyRaw, () =>
+                    var ok = _hotKeyManager.TryRegister(clipId, clipVm.HotKeyRaw, () =>
                     {
                         Dispatcher.BeginInvoke(() => _viewModel.Engine.Soundboard.ToggleClip(clipId));
-                    });
+                    }, out var failureKind);
+                    if (!ok && failureKind == GlobalHotKeyManager.HotKeyConflictKind.OsTaken)
+                    {
+                        ShowHotKeyRegistrationFailures(new[] { LocalizationManager.Instance.Format("HotKey.OsTaken", clipVm.HotKeyRaw) });
+                    }
                 }
 
                 _viewModel.ForceSave();
@@ -459,34 +463,64 @@ public partial class MainWindow : Window
     private void RegisterAllHotKeys()
     {
         _hotKeyManager.UnregisterAll();
+        var failures = new List<string>();
+
         foreach (var clipVm in _viewModel.SoundClips)
         {
             if (!string.IsNullOrEmpty(clipVm.HotKeyRaw))
             {
                 var clipId = clipVm.Id;
-                _hotKeyManager.Register(clipId, clipVm.HotKeyRaw, () =>
+                var ok = _hotKeyManager.TryRegister(clipId, clipVm.HotKeyRaw, () =>
                 {
                     Dispatcher.BeginInvoke(() => _viewModel.Engine.Soundboard.ToggleClip(clipId));
-                });
+                }, out var kind);
+                if (!ok && kind == GlobalHotKeyManager.HotKeyConflictKind.OsTaken)
+                {
+                    failures.Add(LocalizationManager.Instance.Format("HotKey.OsTaken", clipVm.HotKeyRaw));
+                }
             }
         }
 
         // Глобальные хоткеи движка и стоп-всех
-        RegisterGlobalHotKey(EngineKeyId, _viewModel.Engine.Settings.EngineHotKey,
-            () => Dispatcher.BeginInvoke(() => _viewModel.StartStopCommand.Execute(null)));
-        RegisterGlobalHotKey(StopAllKeyId, _viewModel.Engine.Settings.StopAllHotKey,
-            () => Dispatcher.BeginInvoke(() => _viewModel.StopAllClipsCommand.Execute(null)));
+        if (!RegisterGlobalHotKey(EngineKeyId, _viewModel.Engine.Settings.EngineHotKey,
+            () => Dispatcher.BeginInvoke(() => _viewModel.StartStopCommand.Execute(null))))
+        {
+            if (!string.IsNullOrEmpty(_viewModel.Engine.Settings.EngineHotKey))
+                failures.Add(LocalizationManager.Instance.Format("HotKey.OsTaken", _viewModel.Engine.Settings.EngineHotKey));
+        }
+        if (!RegisterGlobalHotKey(StopAllKeyId, _viewModel.Engine.Settings.StopAllHotKey,
+            () => Dispatcher.BeginInvoke(() => _viewModel.StopAllClipsCommand.Execute(null))))
+        {
+            if (!string.IsNullOrEmpty(_viewModel.Engine.Settings.StopAllHotKey))
+                failures.Add(LocalizationManager.Instance.Format("HotKey.OsTaken", _viewModel.Engine.Settings.StopAllHotKey));
+        }
 
         var none = LocalizationManager.Instance["Common.None"];
         EngineKeyBox.Text = _viewModel.Engine.Settings.EngineHotKey ?? none;
         StopAllKeyBox.Text = _viewModel.Engine.Settings.StopAllHotKey ?? none;
+
+        if (failures.Count > 0)
+            ShowHotKeyRegistrationFailures(failures);
     }
 
-    private void RegisterGlobalHotKey(string id, string? hotKey, Action callback)
+    private bool RegisterGlobalHotKey(string id, string? hotKey, Action callback)
     {
-        if (string.IsNullOrEmpty(hotKey)) return;
+        if (string.IsNullOrEmpty(hotKey)) return true;
         _hotKeyManager.Unregister(id);
-        _hotKeyManager.Register(id, hotKey, callback);
+        return _hotKeyManager.Register(id, hotKey, callback);
+    }
+
+    /// <summary>clipId → 片段显示名（用于冲突提示）。</summary>
+    private string? ResolveClipName(string clipId)
+        => _viewModel.SoundClips.FirstOrDefault(c => c.Id == clipId)?.EffectiveName;
+
+    /// <summary>弹窗列出注册失败的快捷键（系统/他程序占用）。</summary>
+    private void ShowHotKeyRegistrationFailures(IEnumerable<string> failures)
+    {
+        var loc = LocalizationManager.Instance;
+        var list = string.Join("\n", failures.Distinct());
+        MessageBox.Show(loc.Format("HotKey.RegisterFailuresBody", list), loc["HotKey.RegisterFailuresTitle"],
+            MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void EngineKeyBox_GotFocus(object sender, RoutedEventArgs e) => EngineKeyBox.Text = LocalizationManager.Instance["Main.HotkeyPlaceholder"];
@@ -504,10 +538,13 @@ public partial class MainWindow : Window
             _hotKeyManager.Unregister(EngineKeyId);
             _viewModel.Engine.Settings.EngineHotKey = hotKey;
             EngineKeyBox.Text = hotKey;
-            RegisterGlobalHotKey(EngineKeyId, hotKey,
+            bool ok = RegisterGlobalHotKey(EngineKeyId, hotKey,
                 () => Dispatcher.BeginInvoke(() => _viewModel.StartStopCommand.Execute(null)));
             _viewModel.ForceSave();
-            _viewModel.ShowStatus("Msg.EngineHotkey", hotKey);
+            if (ok)
+                _viewModel.ShowStatus("Msg.EngineHotkey", hotKey);
+            else
+                _viewModel.ShowStatus("HotKey.OsTaken", hotKey);
         }
         Keyboard.ClearFocus();
     }
@@ -535,10 +572,13 @@ public partial class MainWindow : Window
             _hotKeyManager.Unregister(StopAllKeyId);
             _viewModel.Engine.Settings.StopAllHotKey = hotKey;
             StopAllKeyBox.Text = hotKey;
-            RegisterGlobalHotKey(StopAllKeyId, hotKey,
+            bool ok = RegisterGlobalHotKey(StopAllKeyId, hotKey,
                 () => Dispatcher.BeginInvoke(() => _viewModel.StopAllClipsCommand.Execute(null)));
             _viewModel.ForceSave();
-            _viewModel.ShowStatus("Msg.StopAllHotkey", hotKey);
+            if (ok)
+                _viewModel.ShowStatus("Msg.StopAllHotkey", hotKey);
+            else
+                _viewModel.ShowStatus("HotKey.OsTaken", hotKey);
         }
         Keyboard.ClearFocus();
     }

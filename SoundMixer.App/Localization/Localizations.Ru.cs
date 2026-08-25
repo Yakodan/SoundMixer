@@ -146,6 +146,11 @@ internal static partial class Localizations
         d["ClipSettings.Loop"] = "Зацикливать";
         d["ClipSettings.Hotkey"] = "Горячая клавиша:";
         d["ClipSettings.HotkeyTooltip"] = "Кликните и нажмите комбинацию";
+        d["HotKey.ConflictWithClip"] = "⚠️ Эта горячая клавиша уже используется фрагментом «{0}». Выберите другую комбинацию.";
+        d["HotKey.OsTaken"] = "Горячая клавиша {0} уже занята системой или другой программой.";
+        d["HotKey.InAppConflictTitle"] = "Конфликт горячих клавиш";
+        d["HotKey.RegisterFailuresTitle"] = "Не удалось зарегистрировать горячие клавиши";
+        d["HotKey.RegisterFailuresBody"] = "Следующие горячие клавиши не зарегистрированы (вероятно, заняты системой или другой программой) и не будут запускать воспроизведение:\n{0}";
         d["ClipSettings.Trim"] = "✂️ Обрезать";
         d["ClipSettings.Export"] = "💾 Экспортировать";
         d["ClipSettings.Delete"] = "🗑 Удалить звук";

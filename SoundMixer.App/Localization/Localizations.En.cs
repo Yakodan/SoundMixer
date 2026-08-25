@@ -146,6 +146,11 @@ internal static partial class Localizations
         d["ClipSettings.Loop"] = "Loop";
         d["ClipSettings.Hotkey"] = "Hotkey: ";
         d["ClipSettings.HotkeyTooltip"] = "Click and press a combination";
+        d["HotKey.ConflictWithClip"] = "⚠️ This hotkey is already used by clip “{0}”. Please choose another combination.";
+        d["HotKey.OsTaken"] = "Hotkey {0} is already taken by the system or another program.";
+        d["HotKey.InAppConflictTitle"] = "Hotkey conflict";
+        d["HotKey.RegisterFailuresTitle"] = "Hotkey registration failed";
+        d["HotKey.RegisterFailuresBody"] = "The following hotkeys failed to register (likely taken by the system or another program) and will not trigger playback:\n{0}";
         d["ClipSettings.Trim"] = "✂️ Trim";
         d["ClipSettings.Export"] = "💾 Export";
         d["ClipSettings.Delete"] = "🗑 Delete sound";

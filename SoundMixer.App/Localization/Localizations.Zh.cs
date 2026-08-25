@@ -146,6 +146,11 @@ internal static partial class Localizations
         d["ClipSettings.Loop"] = "循环播放";
         d["ClipSettings.Hotkey"] = "热键: ";
         d["ClipSettings.HotkeyTooltip"] = "点击后按下组合键";
+        d["HotKey.ConflictWithClip"] = "⚠️ 该快捷键已被片段「{0}」使用，请更换组合键。";
+        d["HotKey.OsTaken"] = "快捷键 {0} 已被系统或其他程序占用，无法绑定。";
+        d["HotKey.InAppConflictTitle"] = "快捷键冲突";
+        d["HotKey.RegisterFailuresTitle"] = "快捷键注册失败";
+        d["HotKey.RegisterFailuresBody"] = "以下快捷键注册失败（可能被系统或其他程序占用），播放将无法触发：\n{0}";
         d["ClipSettings.Trim"] = "✂️ 裁剪";
         d["ClipSettings.Export"] = "💾 导出";
         d["ClipSettings.Delete"] = "🗑 删除声音";

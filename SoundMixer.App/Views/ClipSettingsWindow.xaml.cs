@@ -10,18 +10,26 @@ namespace SoundMixer.App.Views;
 public partial class ClipSettingsWindow : Window
 {
     private readonly SoundClipViewModel _clipVm;
+    private readonly GlobalHotKeyManager _hotKeyManager;
+    private readonly Func<string, string?> _clipNameResolver;
     private string? _newHotKey;
     private string? _newEmoji;
+    private bool _hotKeyConflict;
 
     public bool WasDeleted { get; private set; }
     public bool WasSaved { get; private set; }
     public bool WantsTrim { get; private set; }
     public bool WantsExport { get; private set; }
 
-    public ClipSettingsWindow(SoundClipViewModel clipVm)
+    public ClipSettingsWindow(
+        SoundClipViewModel clipVm,
+        GlobalHotKeyManager hotKeyManager,
+        Func<string, string?>? clipNameResolver = null)
     {
         InitializeComponent();
         _clipVm = clipVm;
+        _hotKeyManager = hotKeyManager;
+        _clipNameResolver = clipNameResolver ?? (id => id);
 
         _newEmoji = clipVm.Emoji;
         _newHotKey = clipVm.HotKeyRaw;
@@ -33,6 +41,7 @@ public partial class ClipSettingsWindow : Window
         HotKeyBox.Text = clipVm.HotKeyDisplay;
         UpdateVolumeLabel();
         UpdateTrimInfo();
+        UpdateHotKeyConflictVisibility();
 
         VolumeSlider.ValueChanged += (s, e) => UpdateVolumeLabel();
     }
@@ -73,8 +82,22 @@ public partial class ClipSettingsWindow : Window
         string hotKeyString = GlobalHotKeyManager.KeyEventToString(e);
         if (!string.IsNullOrEmpty(hotKeyString))
         {
-            _newHotKey = hotKeyString;
-            HotKeyBox.Text = hotKeyString;
+            // 应用内占用检测：该组合是否已被其他片段占用
+            string? ownerId = _hotKeyManager.IsInAppTaken(hotKeyString, _clipVm.Id);
+            if (ownerId != null)
+            {
+                _hotKeyConflict = true;
+                string ownerName = _clipNameResolver(ownerId) ?? ownerId;
+                HotKeyConflictText.Text = LocalizationManager.Instance.Format("HotKey.ConflictWithClip", ownerName);
+                HotKeyBox.Text = _clipVm.HotKeyDisplay; // 保持旧值，不绑定冲突键
+            }
+            else
+            {
+                _hotKeyConflict = false;
+                _newHotKey = hotKeyString;
+                HotKeyBox.Text = hotKeyString;
+            }
+            UpdateHotKeyConflictVisibility();
         }
         Keyboard.ClearFocus();
     }
@@ -82,11 +105,14 @@ public partial class ClipSettingsWindow : Window
     private void ClearHotKey_Click(object sender, RoutedEventArgs e)
     {
         _newHotKey = null;
+        _hotKeyConflict = false;
         HotKeyBox.Text = LocalizationManager.Instance["Common.None"];
+        UpdateHotKeyConflictVisibility();
     }
 
     private void Trim_Click(object sender, RoutedEventArgs e)
     {
+        if (_hotKeyConflict) { ShowConflictBlocked(); return; }
         WantsTrim = true;
         WasSaved = true;
         ApplyValues();
@@ -96,6 +122,7 @@ public partial class ClipSettingsWindow : Window
 
     private void Export_Click(object sender, RoutedEventArgs e)
     {
+        if (_hotKeyConflict) { ShowConflictBlocked(); return; }
         WantsExport = true;
         WasSaved = true;
         ApplyValues();
@@ -118,6 +145,8 @@ public partial class ClipSettingsWindow : Window
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
+        // 双重保险：保存前再次检查热键冲突
+        if (_hotKeyConflict) { ShowConflictBlocked(); return; }
         WasSaved = true;
         ApplyValues();
         DialogResult = true;
@@ -128,6 +157,22 @@ public partial class ClipSettingsWindow : Window
     {
         DialogResult = false;
         Close();
+    }
+
+    /// <summary>更新冲突提示文字的可见性。</summary>
+    private void UpdateHotKeyConflictVisibility()
+    {
+        HotKeyConflictText.Visibility = _hotKeyConflict ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>冲突时阻止保存并提示。</summary>
+    private void ShowConflictBlocked()
+    {
+        var loc = LocalizationManager.Instance;
+        string message = HotKeyConflictText.Text;
+        if (string.IsNullOrWhiteSpace(message))
+            message = loc["HotKey.ConflictWithClip"];
+        MessageBox.Show(message, loc["HotKey.InAppConflictTitle"], MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void ApplyValues()
