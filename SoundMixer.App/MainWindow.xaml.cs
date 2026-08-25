@@ -8,6 +8,7 @@ using SoundMixer.Core.Audio;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 
 namespace SoundMixer.App;
 
@@ -312,6 +313,25 @@ public partial class MainWindow : Window
         _hotKeyManager.Initialize(this);
         RegisterAllHotKeys();
         InitializeTrayIcon();
+
+        // 挂接主窗口消息钩子：处理新实例发来的「显示窗口」自定义消息
+        // （避免跨进程 ShowWindow 恢复隐藏窗口导致渲染未恢复 → 黑窗）
+        var helper = new WindowInteropHelper(this);
+        _windowSource = HwndSource.FromHwnd(helper.Handle);
+        _windowSource?.AddHook(WindowMessageHook);
+    }
+
+    private HwndSource? _windowSource;
+
+    /// <summary>处理自定义窗口消息：新实例请求显示主窗口。</summary>
+    private IntPtr WindowMessageHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == App.ActivateWindowMessage)
+        {
+            ShowFromTray();
+            handled = true;
+        }
+        return IntPtr.Zero;
     }
 
     private void InitializeTrayIcon()
@@ -631,6 +651,7 @@ public partial class MainWindow : Window
             // Если OnClosed вызвался без ExitApplication (например Alt+F4 дважды)
             try { _viewModel.ForceSave(); } catch { }
         }
+        _windowSource?.RemoveHook(WindowMessageHook);
         _hotKeyManager.Dispose();
         _trayIcon?.Dispose();
         _viewModel.Dispose();

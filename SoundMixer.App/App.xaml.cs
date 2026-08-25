@@ -16,6 +16,13 @@ public partial class App : Application
     /// <summary>主窗口标题（用于定位已有实例窗口）。</summary>
     private const string MainWindowTitle = "🎙 SoundMixer Pro";
 
+    /// <summary>
+    /// 跨进程「显示主窗口」自定义消息（RegisterWindowMessage 全系统唯一）。
+    /// 新实例发此消息给已有实例，由旧实例用 WPF 托管方式 Show——避免跨进程
+    /// ShowWindow(SW_RESTORE) 恢复隐藏窗口导致渲染未恢复出现全黑窗口。
+    /// </summary>
+    internal static readonly uint ActivateWindowMessage = RegisterWindowMessage("SoundMixerPro_ActivateWindow");
+
     /// <summary>崩溃日志路径（运行时数据目录，不进 git）。</summary>
     private static string CrashLogPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SoundMixer", "crash.log");
@@ -121,10 +128,10 @@ public partial class App : Application
 
             if (hwnd == IntPtr.Zero) return;
 
-            // SW_RESTORE：若窗口最小化/隐藏（托盘）则恢复显示
-            ShowWindow(hwnd, 9);
+            // 发送自定义消息让已有实例用 WPF 托管方式显示窗口（跨进程 ShowWindow 会导致渲染未恢复→黑窗）
+            SendMessage(hwnd, ActivateWindowMessage, IntPtr.Zero, IntPtr.Zero);
             SetForegroundWindow(hwnd);
-            // 置顶一下再取消，让窗口醒目闪烁一次
+            // 置顶一下再取消，让窗口醒目闪烁一次（仅在前台设置无效时）
             const uint SwpNoMoveNoSize = 0x0001 | 0x0002;
             SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, SwpNoMoveNoSize); // HWND_TOPMOST
             SetWindowPos(hwnd, new IntPtr(-2), 0, 0, 0, 0, SwpNoMoveNoSize); // HWND_NOTOPMOST
@@ -135,8 +142,11 @@ public partial class App : Application
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr FindWindow(string? lpClassName, string lpWindowName);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint RegisterWindowMessage(string lpString);
+
     [DllImport("user32.dll")]
-    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    private static extern IntPtr SendMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
