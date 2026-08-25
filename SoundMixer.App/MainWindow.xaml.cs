@@ -86,6 +86,12 @@ public partial class MainWindow : Window
         help.ShowDialog();
     }
 
+    private void ShowAbout_Click(object sender, RoutedEventArgs e)
+    {
+        var about = new AboutWindow { Owner = this };
+        about.ShowDialog();
+    }
+
     private void ToggleOverlay()
     {
         if (_overlayWindow == null || !_overlayWindow.IsVisible)

@@ -54,6 +54,11 @@
                             Background="{DynamicResource ToolButtonBackground}"
                             Margin="6,0,0,0" Padding="10,8"
                             ToolTip="{Binding [Main.HelpTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
+                    <Button Content="ℹ️" Click="ShowAbout_Click"
+                            Style="{StaticResource ModernButton}"
+                            Background="{DynamicResource ToolButtonBackground}"
+                            Margin="6,0,0,0" Padding="10,8"
+                            ToolTip="{Binding [Main.AboutTooltip], Source={x:Static loc:LocalizationManager.Instance}}" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
