@@ -34,4 +34,30 @@ public partial class SplashWindow : Window
 
     /// <summary>设置版权行（如 "© 2024-2026 Yakodan & D BOY · MIT"）。</summary>
     public void SetCopyright(string text) => CopyrightText.Text = text ?? "";
+
+    /// <summary>
+    /// 设置确定进度（0-100）：填充宽度与百分比文字平滑增长（0.25s 动画）。
+    /// 必须在 UI 线程调用；非 UI 线程自动 BeginInvoke。
+    /// </summary>
+    public void SetProgress(double percent)
+    {
+        Action update = () =>
+        {
+            var pct = Math.Clamp(percent, 0, 100);
+            double targetWidth = TrackGrid.ActualWidth <= 0 ? 0 : TrackGrid.ActualWidth * pct / 100.0;
+
+            // 平滑增长填充宽度
+            var wAnim = new System.Windows.Media.Animation.DoubleAnimation
+            {
+                To = targetWidth,
+                Duration = TimeSpan.FromMilliseconds(250)
+            };
+            ProgressFill.BeginAnimation(System.Windows.Controls.Border.WidthProperty, wAnim);
+
+            PercentText.Text = $"{(int)Math.Round(pct)}%";
+        };
+
+        if (Dispatcher.CheckAccess()) update();
+        else Dispatcher.BeginInvoke(DispatcherPriority.Loaded, update);
+    }
 }

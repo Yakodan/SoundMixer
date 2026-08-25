@@ -38,29 +38,20 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,4" />
 
-            <!-- 进度条（缓慢流动：滑块在 ClipToBounds 轨道内从一端流向另一端，循环回跳发生在轨道外不可见处，视觉平滑单向流动） -->
-            <Grid Grid.Row="2" Height="6" VerticalAlignment="Center" Margin="0,12,0,0">
-                <Border Background="#FF2A2B3C" CornerRadius="3" ClipToBounds="True">
-                    <Grid>
-                        <Rectangle x:Name="ProgressFill" Width="150" RadiusX="3" RadiusY="3"
-                                   Fill="#FF34D399" HorizontalAlignment="Left">
-                            <Rectangle.RenderTransform>
-                                <TranslateTransform x:Name="ProgressTranslate" />
-                            </Rectangle.RenderTransform>
-                        </Rectangle>
-                    </Grid>
-                </Border>
-                <Grid.Triggers>
-                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                        <BeginStoryboard>
-                            <Storyboard RepeatBehavior="Forever">
-                                <DoubleAnimation Storyboard.TargetName="ProgressTranslate"
-                                                 Storyboard.TargetProperty="X"
-                                                 From="-150" To="440" Duration="0:0:3" />
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </EventTrigger>
-                </Grid.Triggers>
+            <!-- 进度条（确定性 0-100%：按启动阶段逐步增长，显示百分比数字） -->
+            <Grid Grid.Row="2" VerticalAlignment="Center" Margin="0,12,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="6" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" x:Name="TrackGrid">
+                    <Border Background="#FF2A2B3C" CornerRadius="3" />
+                    <Border x:Name="ProgressFill" Background="#FF34D399" CornerRadius="3"
+                            HorizontalAlignment="Left" Width="0" />
+                </Grid>
+                <TextBlock Grid.Row="1" x:Name="PercentText" Text="0%"
+                           Foreground="#FF9B9BB0" FontSize="10.5"
+                           HorizontalAlignment="Center" Margin="0,4,0,0" />
             </Grid>
 
             <!-- 加载详情（如已加载声音数） -->
