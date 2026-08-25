@@ -84,40 +84,17 @@ public partial class App : Application
             }
         }
 
-        // 启动加载界面（确定性进度条：阶段推进并强制渲染，让用户看到增长过程）
+        // 启动加载界面（最简：logo + 标题 + 「正在加载…」）
         var loc = LocalizationManager.Instance;
         var splash = new SplashWindow();
-        splash.SetSubtitle(loc["Splash.Subtitle"]);
-        splash.SetVersion(loc.Format("Splash.Version", GetAppVersion()));
-        splash.SetCopyright(loc["Splash.Copyright"]);
         splash.SetStatus(loc["Splash.Loading"]);
-        splash.SetProgress(5);
         splash.Show();
-        PumpRender();
+        // 让 splash 先渲染一帧，再阻塞式构造主窗（MainViewModel/AudioEngine 加载较耗时）
+        Dispatcher.CurrentDispatcher.Invoke(new Action(() => { }), DispatcherPriority.Render);
 
         try
         {
-            // 阶段推进：让进度条先平滑增长到 40%（期间 splash 可见并持续重绘）
-            for (double p = 5; p <= 40; p += 5)
-            {
-                splash.SetProgress(p);
-                PumpRender();
-                Thread.Sleep(15); // 每档停留片刻，形成可见的增长过程
-            }
-
-            splash.SetStatus(loc["Splash.Initializing"]);
             var window = new MainWindow();
-            // 主窗构造（音频引擎/声音加载）为阻塞耗时；完成后快速推到 100%
-            splash.SetProgress(70);
-            PumpRender();
-
-            // 加载详情：已加载的声音片段数
-            if (window.DataContext is SoundMixer.App.ViewModels.MainViewModel vm)
-                splash.SetDetails(loc.Format("Splash.ClipsLoaded", vm.SoundClips.Count));
-
-            splash.SetStatus(loc["Splash.Starting"]);
-            splash.SetProgress(90);
-            PumpRender();
 
             if (startMinimized)
             {
@@ -130,9 +107,6 @@ public partial class App : Application
             {
                 window.Show();
             }
-
-            splash.SetProgress(100);
-            PumpRender();
         }
         finally
         {
@@ -140,31 +114,11 @@ public partial class App : Application
         }
     }
 
-    /// <summary>强制当前 Dispatcher 立即处理一次渲染（让 splash 进度条重绘）。</summary>
-    private static void PumpRender()
-    {
-        Dispatcher.CurrentDispatcher.Invoke(new Action(() => { }), DispatcherPriority.Render);
-    }
-
     /// <summary>安全获取本地化单例；静态初始化异常时返回 null（避免二次崩溃）。</summary>
     private static LocalizationManager? SafeLoc()
     {
         try { return LocalizationManager.Instance; }
         catch { return null; }
-    }
-
-    /// <summary>程序集版本号（如 "1.0.8"），异常时兜底 "1.0.0"。</summary>
-    private static string GetAppVersion()
-    {
-        try
-        {
-            var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
-            return v == null ? "1.0.0" : $"{v.Major}.{v.Minor}.{v.Build}";
-        }
-        catch
-        {
-            return "1.0.0";
-        }
     }
 
     // ==================== 单实例：激活已有窗口 ====================
