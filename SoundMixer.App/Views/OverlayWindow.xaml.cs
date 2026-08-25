@@ -76,10 +76,6 @@ public partial class OverlayWindow : Window
 
     private void HideBtn_Click(object sender, RoutedEventArgs e) => Hide();
 
-    /// <summary>При наведении — чуть подсвечиваем, при уходе — затемняем (только если не закреплён).</summary>
-    private void OverlayRoot_MouseEnter(object sender, MouseEventArgs e) => _ = sender;
-    private void OverlayRoot_MouseLeave(object sender, MouseEventArgs e) => _ = sender;
-
     protected override void OnClosed(EventArgs e)
     {
         _refreshTimer.Stop();

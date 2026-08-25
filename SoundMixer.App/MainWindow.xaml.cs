@@ -30,7 +30,6 @@ public partial class MainWindow : Window
         _viewModel.TrimClipRequested += OnTrimClipRequested;
 
         Loaded += OnWindowLoaded;
-        StateChanged += OnStateChanged;
         Closing += OnWindowClosing;
     }
 
@@ -367,12 +366,6 @@ public partial class MainWindow : Window
         }
 
         _trayIcon.TrayMouseDoubleClick += (s, e) => ShowFromTray();
-    }
-
-    private void OnStateChanged(object? sender, EventArgs e)
-    {
-        // Кнопка «свернуть» (−) — стандартное сворачивание в таскбар.
-        // Прячем в трей только по крестику (см. OnWindowClosing).
     }
 
     private void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)

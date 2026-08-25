@@ -21,8 +21,7 @@
     </Window.Resources>
 
     <Border x:Name="OverlayRoot" Background="#CC1C1D2B" CornerRadius="12" Padding="8"
-            BorderBrush="#44FFFFFF" BorderThickness="1"
-            MouseEnter="OverlayRoot_MouseEnter" MouseLeave="OverlayRoot_MouseLeave">
+            BorderBrush="#44FFFFFF" BorderThickness="1">
 
         <Grid>
             <Grid.RowDefinitions>
